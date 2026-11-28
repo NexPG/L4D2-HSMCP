@@ -47,6 +47,11 @@ within the palette but may not silently change the route, a room's purpose or a 
 `tools["l4d2-hsmcp"].write_vmf` through OpenCode's Code Mode. A tool from another server keeps
 its own prefix; never assume a bare name belongs to this catalogue.
 
+**Arguments come from the schema.** The tool's input schema is the authority for every key
+name, default and whether `confirm` is required. Read it (the `search` result carries the
+signature) before calling; do not guess a key or invent a shape. A wrong key is ignored or
+rejected, and a guessed path writes somewhere else.
+
 **Runtime truth is a primitive too.** `write_entity_probe` + `run_map_test` with
 `markerOrder: "any"` proves a written entity exists in the running map; a compiled BSP alone
 does not. `write_class_probe` counts what the Director spawned, and `write_nav_probe` checks
