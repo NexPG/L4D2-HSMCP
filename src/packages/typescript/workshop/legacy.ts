@@ -307,10 +307,8 @@ export interface LegacyUpdateResult {
   needsAgreement: boolean;
 }
 
-export async function legacyUpdate(
-  config: Config,
-  input: LegacyUpdateInput,
-): Promise<LegacyUpdateResult> {
+/** The helper's field map for one legacy update; exported so tests can pin the mapping. */
+export function legacyUpdateFields(input: LegacyUpdateInput): Record<string, LegacyField> {
   const fields: Record<string, LegacyField> = {
     command: "update",
     itemId: input.itemId,
@@ -326,7 +324,25 @@ export async function legacyUpdate(
     if (input.tags.length === 0) fields.clearTags = true;
     else fields.tag = [...input.tags];
   }
-  const response = await runLegacy(config, fields);
+  return fields;
+}
+
+/** Test seam: replaces the compiled C# helper with a recording fake. */
+type LegacyUpdateRunner = (
+  config: Config,
+  input: LegacyUpdateInput,
+) => Promise<LegacyUpdateResult>;
+let legacyUpdateOverride: LegacyUpdateRunner | null = null;
+export function setLegacyUpdateForTests(runner: LegacyUpdateRunner | null): void {
+  legacyUpdateOverride = runner;
+}
+
+export async function legacyUpdate(
+  config: Config,
+  input: LegacyUpdateInput,
+): Promise<LegacyUpdateResult> {
+  if (legacyUpdateOverride !== null) return legacyUpdateOverride(config, input);
+  const response = await runLegacy(config, legacyUpdateFields(input));
   const itemId = response.itemId ?? input.itemId;
   return { itemId, needsAgreement: response.needsAgreement === "true" };
 }

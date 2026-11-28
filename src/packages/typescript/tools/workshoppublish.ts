@@ -298,6 +298,7 @@ export const readWorkshopItemsTool = defineTool({
     steamTotal: z.number().describe("Steam's total for the list, ignoring the local search."),
     truncated: z.boolean(),
     items: z.array(ITEM),
+    warnings: z.array(z.string()),
   },
   handler: async (args, _ctx) => {
     const result = await listWorkshopItems({
@@ -311,6 +312,13 @@ export const readWorkshopItemsTool = defineTool({
     const items: WorkshopItemView[] = args.includeDescriptions
       ? result.items
       : result.items.map((item) => ({ ...item, description: "" }));
+    const warnings: string[] = [];
+    if (result.capReached) {
+      warnings.push(
+        "the 40-page safety cap stopped the listing before Steam ran dry; narrow it with " +
+          "`search` or read a single page with `page`",
+      );
+    }
     return {
       kind: args.kind,
       page: args.page,
@@ -319,6 +327,7 @@ export const readWorkshopItemsTool = defineTool({
       steamTotal: result.steamTotal,
       truncated: result.truncated,
       items,
+      warnings,
     };
   },
 });
@@ -590,6 +599,8 @@ export const updateWorkshopItemTool = defineTool({
     after: ITEM.nullable(),
     legacyUpdated: z.boolean(),
     modernUpdated: z.boolean(),
+    /** ISteamUGC says the account must accept a new agreement before the change is visible. */
+    needsAgreement: z.boolean(),
     dependencies: DEPENDENCIES.nullable(),
     warnings: z.array(z.string()),
   },
@@ -655,6 +666,7 @@ export const updateWorkshopItemTool = defineTool({
         after: null,
         legacyUpdated: false,
         modernUpdated: false,
+        needsAgreement: false,
         dependencies: null,
         warnings,
       };
@@ -706,9 +718,11 @@ export const updateWorkshopItemTool = defineTool({
     if (args.language !== undefined) modern.language = args.language;
 
     let modernUpdated = false;
+    let needsAgreement = false;
     if (Object.keys(modern).length > 0) {
-      await updateWorkshopItemModern(args.itemId, modern);
+      const modernResult = await updateWorkshopItemModern(args.itemId, modern);
       modernUpdated = true;
+      needsAgreement = modernResult.needsAgreement;
     }
 
     let dependencyChange = null;
@@ -734,6 +748,7 @@ export const updateWorkshopItemTool = defineTool({
       after,
       legacyUpdated: legacyUsed,
       modernUpdated,
+      needsAgreement,
       dependencies: dependencyChange,
       warnings,
     };

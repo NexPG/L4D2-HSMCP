@@ -28,6 +28,16 @@ type SteamClient = ReturnType<SteamworksModule["init"]>;
 
 let moduleCache: SteamworksModule | null = null;
 let clientCache: SteamClient | null = null;
+/** Test seam: a fake client stands in for the running Steam client in handler tests. */
+let clientOverride: SteamClient | null = null;
+
+/**
+ * Injects a fake Steam client for tests, or clears it with `null`. Production never calls
+ * this; the normal path still initialises the real library in `steamClient()`.
+ */
+export function setSteamClientForTests(client: SteamClient | null): void {
+  clientOverride = client;
+}
 
 export function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -58,6 +68,7 @@ export function steamApiDllPath(): string | null {
 }
 
 export function steamClient(): SteamClient {
+  if (clientOverride !== null) return clientOverride;
   if (clientCache === null) {
     try {
       clientCache = steamworksModule().init(L4D2_CREATOR_APP_ID);
@@ -138,6 +149,8 @@ export interface ListWorkshopResult {
   steamTotal: number;
   pages: number;
   truncated: boolean;
+  /** True when the 40-page safety cap stopped a full listing before Steam ran dry. */
+  capReached: boolean;
 }
 
 /**
@@ -157,6 +170,7 @@ export async function listWorkshopItems(
   const items: WorkshopItemView[] = [];
   let steamTotal = 0;
   let pages = 0;
+  let capReached = false;
 
   while (pages < 40) {
     let result;
@@ -179,8 +193,12 @@ export async function listWorkshopItems(
       if (item !== null && item !== undefined) items.push(toItemView(item));
     }
     if (!collectAll) break;
-    if (result.returnedResults === 0 || pages >= 40) break;
-    if (items.length >= limit || items.length >= steamTotal) break;
+    if (result.returnedResults === 0 || items.length >= steamTotal) break;
+    if (pages >= 40) {
+      capReached = true;
+      break;
+    }
+    if (items.length >= limit) break;
     page += 1;
   }
 
@@ -197,6 +215,7 @@ export async function listWorkshopItems(
     steamTotal,
     pages,
     truncated: filtered.length > limit,
+    capReached,
   };
 }
 

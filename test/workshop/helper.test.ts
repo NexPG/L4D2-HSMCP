@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -27,4 +27,30 @@ describe("Workshop helper paths", () => {
     expect(status.built).toBe(false);
     expect(status.stale).toBe(true);
   });
+
+  it.skipIf(!existsSync(join(REPO, "dist")))(
+    "copies the helper source beside the compiled module on build",
+    () => {
+      const source = join(
+        REPO,
+        "src",
+        "packages",
+        "typescript",
+        "workshop",
+        "legacy",
+        "WorkshopLegacy.cs",
+      );
+      const built = join(
+        REPO,
+        "dist",
+        "packages",
+        "typescript",
+        "workshop",
+        "legacy",
+        "WorkshopLegacy.cs",
+      );
+      expect(existsSync(built), `${built} was not copied by pnpm build`).toBe(true);
+      expect(readFileSync(built, "utf8")).toBe(readFileSync(source, "utf8"));
+    },
+  );
 });
