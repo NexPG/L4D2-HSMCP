@@ -214,7 +214,7 @@ binary) and whether it is guarded. Writing and local tools need `confirm: true` 
 | `validate_io` | entity wiring against the FGD |
 | `read_fgd_autovisgroups` | the FGD `@AutoVisgroup` tree and the entity classes in each group |
 | `read_fgd_resources` | the asset-bearing keys of one class (model, sprite, sound, decal, material, particle, scene, soundscape, instance) plus the L4D2 traps the schema cannot express |
-| `read_fgd_class` | keyvalues, inputs, outputs of one entity class from the game's FGD |
+| `read_fgd_class` | keyvalues, inputs, outputs and source FGD of one entity class |
 | `read_particle` | systems, children, operators, materials and typed options inside a `.pcf`; `effectName` resolves a map's `effect_name` |
 | `write_particle` | build a binary `.pcf` from JSON systems, or rewrite/rename a stock file |
 | `read_game_content` | find installed materials and models by name; an empty pattern browses a kind, paged with `offset` |

@@ -6,8 +6,11 @@ The installed FGD is the authority, not another Source game and not memory:
 read_fgd_class(classname: "trigger_finale")
 ```
 
-It returns every keyvalue, input and output with types and defaults. `read_fgd_class` with no
-classname lists classes by prefix, and `read_entity_report` shows what a map already contains.
+It returns every keyvalue, input and output with types and defaults, plus `source`: the FGD
+file that actually declares the class. A class from an extra FGD you merged is not stock
+content, and a class the player does not have is not safe to write. `read_fgd_class` with no
+classname lists classes by prefix and returns `declaredIn` for the whole list;
+`read_entity_report` shows what a map already contains.
 
 ## Where the L4D2-specific families are documented
 

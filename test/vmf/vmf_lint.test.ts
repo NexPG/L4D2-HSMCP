@@ -48,6 +48,18 @@ describe("read_fgd_class", () => {
     expect(() => z.object(readFgdClass.outputSchema!).parse(out)).not.toThrow();
   }, 60_000);
 
+  it.skipIf(!ready)("names the FGD that declares the class", async () => {
+    const out = (await readFgdClass.handler(
+      { classname: "trigger_finale", limit: 200 },
+      ctx,
+    )) as { source: string | null };
+    expect(out.source).toBe("left4dead2.fgd");
+    const list = (await readFgdClass.handler({ prefix: "trigger_finale", limit: 10 }, ctx)) as {
+      declaredIn: Record<string, string>;
+    };
+    expect(list.declaredIn["trigger_finale"]).toBe("left4dead2.fgd");
+  }, 60_000);
+
   it.skipIf(!ready)("suggests near matches instead of failing blankly", async () => {
     await expect(
       readFgdClass.handler({ classname: "prop_dynamik", limit: 200 }, ctx),

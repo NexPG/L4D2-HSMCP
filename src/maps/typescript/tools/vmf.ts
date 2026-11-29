@@ -106,9 +106,11 @@ export const readFgdClass = defineTool({
     "What the game's own FGD declares for an entity class: every keyvalue with its type " +
     "and default, every input, every output. This is the schema Hammer enforces, so it " +
     "answers 'does this class accept that key' without guessing from the wiki. Called " +
-    "with no classname it lists the classes, optionally filtered by prefix. Reads " +
-    "left4dead2.fgd from the game's own bin directory, not a generic multi-game " +
-    "database. Needs the Python sidecar and the Left 4 Dead 2 install; see health.",
+    "with no classname it lists the classes, optionally filtered by prefix. `source` " +
+    "names the FGD file that actually declares the class, so a community supplement is " +
+    "not mistaken for stock content. Reads left4dead2.fgd from the game's own bin " +
+    "directory, not a generic multi-game database. Needs the Python sidecar and the " +
+    "Left 4 Dead 2 install; see health.",
   realm: "map",
   inputSchema: {
     classname: z.string().optional().describe("Exact class, e.g. logic_relay."),
@@ -134,6 +136,10 @@ export const readFgdClass = defineTool({
   outputSchema: {
     classCount: z.number(),
     toleratedHelpers: z.record(z.number()),
+    /** FGD basename that declares the queried class; null when scanning found no file. */
+    source: z.string().nullable().optional(),
+    /** Classname (lower-case) -> FGD basename for a listing. */
+    declaredIn: z.record(z.string()).optional(),
     classname: z.string().optional(),
     type: z.string().optional(),
     description: z.string().nullable().optional(),

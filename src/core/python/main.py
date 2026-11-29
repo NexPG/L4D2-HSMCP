@@ -1496,12 +1496,41 @@ def _vmf_displacements(req: dict[str, Any]) -> dict[str, Any]:
     return vmf_displacements(req)
 
 
+def _fgd_declared_in(bin_dir: str, names: tuple[str, ...]) -> dict[str, str]:
+    """Which loaded FGD actually declares a class.
+
+    srctools merges FGDs into one object, so a merged reply cannot tell an agent whether a
+    class came from the game's own file or a community supplement. That is the provenance
+    question: a class from a pack the player does not have is not a safe class to write.
+    """
+    import os
+    import re
+
+    # The class name follows the `=` in a real FGD; modifiers such as base(...) and
+    # color(...) sit between the class keyword and the name.
+    pattern = re.compile(
+        r"@(?:SolidClass|PointClass|KeyClass|BaseClass)\b[^=\n]*=\s*([A-Za-z_]\w*)", re.I
+    )
+    found: dict[str, str] = {}
+    for name in names:
+        path = name if os.path.isabs(name) else os.path.join(bin_dir, name)
+        try:
+            text = Path(path).read_text(encoding="utf8", errors="replace")
+        except OSError:
+            continue
+        for match in pattern.finditer(text):
+            found.setdefault(match.group(1).lower(), os.path.basename(path))
+    return found
+
+
 @verb("fgd_class")
 def _fgd_class(req: dict[str, Any]) -> dict[str, Any]:
     """Describes one class as the game's own FGD declares it, or lists the classes."""
     from fgd_support import describe_class, load_fgds
 
-    fgd, tolerated = load_fgds(req["binDir"], _fgd_names(req))
+    names = _fgd_names(req)
+    fgd, tolerated = load_fgds(req["binDir"], names)
+    declared_in = _fgd_declared_in(req["binDir"], names)
     name = req.get("classname")
 
     if not name:
@@ -1529,6 +1558,7 @@ def _fgd_class(req: dict[str, Any]) -> dict[str, Any]:
         return {
             "classCount": len(fgd.entities),
             "toleratedHelpers": tolerated,
+            "declaredIn": declared_in,
             "classnames": names[:limit],
             "returned": min(len(names), limit),
             "matched": len(names),
@@ -1552,6 +1582,7 @@ def _fgd_class(req: dict[str, Any]) -> dict[str, Any]:
     return {
         "classCount": len(fgd.entities),
         "toleratedHelpers": tolerated,
+        "source": declared_in.get(name.lower()),
         **describe_class(entity),
     }
 
