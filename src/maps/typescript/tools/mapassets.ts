@@ -62,19 +62,27 @@ export function mapAssetFindings(
   }
   for (const prop of rows(props, "missingPhysics")) {
     if (prop.decorative === true) continue;
+    // Only the VMF knows spawnflags 2. Without it, foliage and gore props on stock maps
+    // look like solid walls; call that a warning, not a false hard failure.
+    const proven = prop.decorative === false;
     out.push({
-      severity: "error",
+      severity: proven ? "error" : "warning",
       rule: "prop-missing-physics",
-      message: `${text(prop, "model")} has no .phy (${String(prop.instances ?? 0)} instance(s)) and is not decoration`,
+      message: `${text(prop, "model")} has no .phy (${String(prop.instances ?? 0)} instance(s))${
+        proven ? " and is not decoration" : "; no VMF supplied to prove it is solid"
+      }`,
       fix: "give it a clip brush, or use write_prop with collision: clip/hull",
     });
   }
   for (const prop of rows(props, "nonSolidModels")) {
     if (prop.decorative === true) continue;
+    const proven = prop.decorative === false;
     out.push({
-      severity: "error",
+      severity: proven ? "error" : "warning",
       rule: "prop-zero-solidity",
-      message: `${text(prop, "model")} compiled with solidity 0 (${String(prop.instances ?? 0)} instance(s))`,
+      message: `${text(prop, "model")} compiled with solidity 0 (${String(prop.instances ?? 0)} instance(s))${
+        proven ? "" : "; no VMF supplied to prove it is solid"
+      }`,
       fix: "write solid 6 with write_prop or edit_vmf; an omitted solid key compiles to 0",
     });
   }

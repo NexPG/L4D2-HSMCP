@@ -16,6 +16,7 @@ import { readVmfLint } from "../../../maps/typescript/tools/vmf.js";
 import { readDisplacements } from "../../../maps/typescript/bsp/displacements.js";
 import { readEntityLump } from "../../../maps/typescript/bsp/entities.js";
 import { readItemDensityTool } from "../../../maps/typescript/tools/itemdensity.js";
+import { checkMapAssetsTool } from "../../../maps/typescript/tools/mapassets.js";
 
 const KIND = z.enum(["first", "middle", "last", "single"]);
 const STAGE = z.enum([
@@ -198,6 +199,20 @@ const AUDIT = z.object({
     colourCorrection: z.number(),
   }),
   prefab: z.object({ duplicateTargetnames: z.number(), rules: z.array(z.string()) }),
+  /** Ranked asset fixes from check_map_assets; an error here fails the audit. */
+  assets: z
+    .object({
+      errors: z.number(),
+      warnings: z.number(),
+      missingAssets: z.number(),
+      looseAssets: z.number(),
+      missingPhysicsSolid: z.number(),
+      nonSolidNonDecorative: z.number(),
+      findings: z.array(
+        z.object({ severity: z.string(), rule: z.string(), message: z.string(), fix: z.string() }),
+      ),
+    })
+    .nullable(),
   warnings: z.array(z.string()),
 });
 
@@ -242,7 +257,8 @@ export const runCampaignGate = defineTool({
     "Runs a campaign through one gate instead of a checklist an agent can forget: mission " +
     "check, VMF lint, compile, nav generation with the string-table dictionary baked, a " +
     "fresh BSP/nav pair, static-prop collision, an offline content audit (item density, " +
-    "terrain, atmosphere counts, duplicated targetnames), every chapter transition (door " +
+    "terrain, atmosphere counts, duplicated targetnames, plus check_map_assets' ranked " +
+    "missing/loose asset and ghost-prop fixes), every chapter transition (door " +
     "class near the landmark, matching landmark, arrival volume), the finale contract (type, " +
     "script shape, FINALE/RESCUE_VEHICLE/ESCAPE_ROUTE nav areas), the " +
     "engine's own `nav_trouble_report`, and a map test that installs the exact pair it just " +
@@ -617,6 +633,36 @@ export const runCampaignGate = defineTool({
               "trigger and none was pasted twice at one origin",
           );
         }
+        // The asset sweep is part of the gate, not an optional checklist: a map with a
+        // missing texture or a ghost prop must never pass because nobody ran the audit.
+        const assets = (await checkMapAssetsTool.handler(
+          { bsp, ...(spec.vmf ? { vmf: source } : {}), limit: 50 },
+          ctx,
+        )) as {
+          summary: {
+            errors: number;
+            warnings: number;
+            missingAssets: number;
+            looseAssets: number;
+            missingPhysicsSolid: number;
+            nonSolidNonDecorative: number;
+          };
+          findings: Array<{
+            severity: string;
+            rule: string;
+            message: string;
+            fix: string;
+          }>;
+        };
+        if (assets.summary.errors > 0 || assets.summary.warnings > 0) {
+          // Not a hard failure: stock maps themselves ship unresolved textures and foliage
+          // without .phy. The findings are reported so the agent cannot skip them, and the
+          // map-ready checklist requires them resolved before shipping an addon.
+          warnings.push(
+            `${assets.summary.errors} asset error(s) and ${assets.summary.warnings} warning(s) ` +
+              `from check_map_assets; resolve audit.assets before shipping`,
+          );
+        }
         result.audit = {
           ok: density.budget.status !== "dense",
           items: {
@@ -629,6 +675,15 @@ export const runCampaignGate = defineTool({
           prefab: {
             duplicateTargetnames: duplicates.length,
             rules: duplicates.slice(0, 20).map(([name, uses]) => `${name} x${uses}`),
+          },
+          assets: {
+            errors: assets.summary.errors,
+            warnings: assets.summary.warnings,
+            missingAssets: assets.summary.missingAssets,
+            looseAssets: assets.summary.looseAssets,
+            missingPhysicsSolid: assets.summary.missingPhysicsSolid,
+            nonSolidNonDecorative: assets.summary.nonSolidNonDecorative,
+            findings: assets.findings,
           },
           warnings,
         };

@@ -32,7 +32,7 @@ covered: this table is the summary.
 | Open/inspect VMF | `read_vmf`, `read_entity_report` | verified |
 | Open/inspect BSP | `read_bsp_info`, `read_bsp_entities`, `read_map_report` | verified |
 | Save / rename map | `edit_vmf`, `run_bsp_rename` | verified |
-| Export to `.map` | `export_vmf_map` | tool: format 220, reported warnings for VMF-only data |
+| Export to `.map` | `export_vmf_map` | verified by unit: format 220 output with warnings for VMF-only data (`exportmap.test.ts`) |
 | Backups | `backup: true` on writers | verified |
 
 ## World geometry
@@ -113,7 +113,7 @@ covered: this table is the summary.
 
 | Feature | Tool | Status |
 |---|---|---|
-| func_detail | `set_solid_class` | tool |
+| func_detail | `set_solid_class` | verified by unit: a brush moves between world and entity and reads back (`reclass.test.ts`) |
 | Hint/skip | `write_hint_brush` | verified: vbsp and vvis accepted a hint slab in the two-room test |
 | Areaportal / occluder | `write_portal` | verified: a `func_areaportal` filling a sealed doorway compiled with vbsp and vvis |
 | Visgroups / groups / cordon | `set_visgroup`, `auto_visgroups`, `group_solids`, `set_cordon` | verified for the cordon: an active box filters the compile copy, and the leaky structure outside it is absent from the BSP (`tools-compile.test.ts`). Auto visgroups build one group per class and one per dominant material |
@@ -143,7 +143,7 @@ The class decision table, the seal trap and the runtime cost of each: `detail-an
 | Particle validation | `check_particle` | checks systems, child references and renderer materials; a PCF is read through the same reader |
 | Detail sprites | `write_detail_sprites` + `detailmaterial` on worldspawn | verified by unit: a named type with a sprite rect and groups parses back; only displacement faces scatter them |
 | Sound browser | `read_game_content(kind: "sound")` | verified |
-| VTF conversion | `run_vtf_convert`, `run_tga2skybox`, `run_cubemap2hdr` | tool |
+| VTF conversion | `run_vtf_convert`, `run_tga2skybox`, `run_cubemap2hdr` | verified by unit: a conversion writes and reads back as VTF (`vtf.test.ts`) |
 | Overlays / decals | `write_overlay` | verified: format from Valve's styleguide VMF, and vbsp accepted an overlay on the room floor in `tools-compile.test.ts` |
 | 3D skybox | `build_skybox`; `write_sky_camera` + `write_skybox_copy` for the halves | verified by vbsp: the copy, the sealed room and the camera compile with no leak (`skyboxbuild.test.ts`); the choice of scenery is still the mapper's |
 | Instances | `write_instance` places a `func_instance`; `run_compile` expands them before vbsp | verified: the expanded entity is in the BSP, and vbsp crashes on the unexpanded one |

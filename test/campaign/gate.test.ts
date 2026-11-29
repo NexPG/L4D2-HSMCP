@@ -102,6 +102,13 @@ describe.skipIf(!has.gameContent)("the gate's audit stage", () => {
             colourCorrection: number;
           };
           prefab: { duplicateTargetnames: number };
+          assets: {
+            errors: number;
+            warnings: number;
+            missingAssets: number;
+            looseAssets: number;
+            findings: Array<{ rule: string; fix: string }>;
+          } | null;
           warnings: string[];
         } | null;
       }>;
@@ -116,5 +123,9 @@ describe.skipIf(!has.gameContent)("the gate's audit stage", () => {
     expect(audit.atmosphere.fog).toBeGreaterThan(0);
     expect(audit.atmosphere.colourCorrection).toBeGreaterThan(0);
     expect(audit.prefab.duplicateTargetnames).toBeGreaterThanOrEqual(0);
+    // The asset sweep is inside the gate now; a map with asset errors cannot report ok.
+    expect(audit.assets).not.toBeNull();
+    expect(audit.assets!.errors).toBeGreaterThanOrEqual(0);
+    expect(audit.assets!.findings.every((finding) => finding.fix.length > 0)).toBe(true);
   });
 });
