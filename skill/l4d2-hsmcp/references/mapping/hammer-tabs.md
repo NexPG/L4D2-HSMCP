@@ -5,7 +5,7 @@ This page is the map from one to the other, and the recipes for browsing a city'
 
 | Hammer++ | Use |
 |---|---|
-| Texture Browser | `read_game_content(kind: "material", pattern: "...")`; `read_asset_catalog` groups materials by surface kind (roots, `includeHidden` and paths: [`../assets/models.md`](../assets/models.md)) |
+| Texture Browser | `read_game_content(kind: "material", pattern: "...")`; `read_asset_catalog` groups materials by surface kind (roots, `includeHidden` and paths: [`../assets/models.md`](../assets/models.md)). To *see* a family before choosing, `preview_asset(asset: "BRICK/*", limit: 8)` returns one captioned contact sheet; each tile decodes a VTF, so it stays opt-in |
 | Model Browser | `read_game_content(kind: "model", pattern: "...", details: true)` for names **and hull sizes**; `read_model_info` for skins, sequences and materials of one model |
 | Particle Browser | `read_game_content(kind: "particle", pattern: "*")` for files; `read_particle` for the systems inside one |
 | Entity Report / Entity Tool | `read_entity_report` shows what the map has; `read_fgd_class` with no classname lists classes by prefix, and with a classname returns every keyvalue, input and output |

@@ -211,6 +211,8 @@ export function decodePng(buf: Buffer): DecodedPng {
   let at = 8;
   let width = 0;
   let height = 0;
+  // The sidecar's material previews are 8-bit RGBA; the renderer's own frames are RGB.
+  let channels = 3;
   const idat: Buffer[] = [];
   while (at < buf.length) {
     const length = buf.readUInt32BE(at);
@@ -223,7 +225,10 @@ export function decodePng(buf: Buffer): DecodedPng {
     if (type === "IHDR") {
       width = data.readUInt32BE(0);
       height = data.readUInt32BE(4);
-      if (data[8] !== 8 || data[9] !== 2) throw new Error("only 8-bit truecolour is read here");
+      if (data[8] !== 8 || (data[9] !== 2 && data[9] !== 6)) {
+        throw new Error("only 8-bit truecolour (RGB or RGBA) is read here");
+      }
+      channels = data[9] === 6 ? 4 : 3;
     } else if (type === "IDAT") {
       idat.push(Buffer.from(data));
     } else if (type === "IEND") {
@@ -235,9 +240,15 @@ export function decodePng(buf: Buffer): DecodedPng {
   const raw = inflateSync(Buffer.concat(idat));
   const rgb = new Uint8Array(width * height * 3);
   for (let y = 0; y < height; y++) {
-    const from = y * (width * 3 + 1);
+    const from = y * (width * channels + 1);
     if (raw[from] !== 0) throw new Error(`scanline ${y} uses filter ${raw[from]}, only 0 is read`);
-    rgb.set(raw.subarray(from + 1, from + 1 + width * 3), y * width * 3);
+    for (let x = 0; x < width; x += 1) {
+      const source = from + 1 + x * channels;
+      const target = (y * width + x) * 3;
+      rgb[target] = raw[source]!;
+      rgb[target + 1] = raw[source + 1]!;
+      rgb[target + 2] = raw[source + 2]!;
+    }
   }
   return { width, height, rgb };
 }
