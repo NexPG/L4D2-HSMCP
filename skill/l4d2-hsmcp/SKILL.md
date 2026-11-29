@@ -103,6 +103,7 @@ again.
 | A fork was given a unique script path and no longer conflicts with the original | Keep the original's script path (for Dynamic Light, `scripts/vscripts/dynamic_light.nut`); a fork is a replacement, not a sibling. Rename only when the user explicitly asks for coexistence | `references/scripting/addons.md` |
 | A fork renamed the class, globals, commands, settings or entity names | Change only the behaviour the user asked for; keep the original's identifiers, settings path and script path. A rename breaks existing settings and chat commands and is not part of the fix | `references/scripting/addons.md` |
 | Two add-ons do the same thing but the Add-ons menu stays silent | Run `check_addon_conflicts`; it reports duplicate paths, plugin classes, globals and `ems/` settings, not only the game's file-path highlight | `references/tools/index.md` |
+| A documented tool answers `Unknown tool`, or the client lists fewer than `health` | Rebuild `dist/` and reconnect the MCP client; compare `health.tools.count` with the client list, never a remembered number | `troubleshooting/stale-tool-catalogue.md` |
 | `commands` / `ent_fire` in a run do nothing | `cfg/listenserver.cfg` runs before the map's entities exist. Use `scriptsDir` with `EntFire(..., delay)` or `schedule` | `references/testing/harness.md` |
 | `NAV ERRORS - Map is unplayable!` | Nav is made from the final `.bsp`; regenerate after the last compile and pass it to `run_map_test` | `references/nav/generation.md` |
 | VScript `expression expected` at line 1 | Write `.nut` files without a BOM | `references/scripting/vscript.md` |
@@ -267,6 +268,7 @@ invent a workflow from memory.
 | `troubleshooting/local-server-connection.md` | official servers work but a friend's local/listen server does not |
 | `troubleshooting/terrain-nav-empty.md` | nav generation says complete but the dump has 0 areas, or a terrain patch has no nav |
 | `troubleshooting/workshop-upload.md` | upload says `Invalid Parameter`, Steam is not reachable, or an update does not change the item |
+| `troubleshooting/stale-tool-catalogue.md` | `Unknown tool`, a missing output field, or the client advertising fewer tools than `health` |
 | `references/testing/game-environment-cleanup.md` | after any run that wrote into the game install |
 | `references/testing/multi-client.md` | two clients on one PC, the Steam-login limit, and what a single client can prove |
 
