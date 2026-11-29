@@ -19,7 +19,7 @@ Four things are true of every row below, and worth saying once rather than in ea
   says which of these have been through a compiler, an engine, or an outside implementation.
   This one is about reach.
 
-Last checked against the tool list on 29/11/2026: **328 tools**.
+Last checked against the tool list on 29/11/2026: **329 tools**.
 
 ## The file itself
 
@@ -198,6 +198,7 @@ getting `ENOENT` on the first call.
 | Verify a downloaded addon | `verify_vpk` | Hammer cannot: it does not open VPKs. Structure, bounds, missing archives, CRC and version 2 MD5s before the addon is installed |
 | Check what is missing before compiling | `check_assets` | The source-side answer: solid materials and their textures, model siblings and materials, decals, sounds, particles, VScripts and the skybox, all resolved against the game's mount order. `read_map_dependencies` is the compiled-map half |
 | Check what is missing after compiling | `read_map_dependencies` | The end of "purple checkerboard for the player, fine for me" |
+| One ranked list of asset fixes | `check_map_assets` | Missing/loose assets, missing `.phy`, `solid 0` and source lint in one order, each with its fix tool |
 | Budgets | `read_map_report` | A verdict per criterion rather than another number |
 | Walking the map to check it | `read_vmf_trace`, `read_vmf_visibility` | Hammer has no answer at all: you compile and go and look. These trace the `.vmf` itself |
 | Rename a finished map | `run_bsp_rename` | Hammer cannot: the map is compiled by then. Renaming the file alone orphans everything packed under `maps/<name>/`, silently. Drives ficool2's `bsp_rename`, a separate download |

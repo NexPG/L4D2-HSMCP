@@ -51,7 +51,9 @@ const AREAS: Area[] = [
     slug: "audit",
     title: "Map audit and rules",
     covers: "reviewing a source map, map rules, missing assets and dependencies",
-    groups: { "Audit and rules": ["report", "review", "rules", "deps", "entitycoverage"] },
+    groups: {
+      "Audit and rules": ["report", "review", "rules", "deps", "maps/mapassets", "entitycoverage"],
+    },
   },
   {
     slug: "planning",

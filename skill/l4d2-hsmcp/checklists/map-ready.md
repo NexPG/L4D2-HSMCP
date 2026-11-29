@@ -49,6 +49,9 @@ campaign done is [`campaign-ready.md`](campaign-ready.md).
 - [ ] `read_static_props.solidity`: a solid prop is `solid 6`; an omitted key compiles to 0.
 - [ ] `read_model_info.staticProp` / `read_vmf_lint` `prop-static-not-static-prop`: a
       `prop_static` needs a `$staticprop` model, or vbsp deletes it and exits 0.
+- [ ] `check_map_assets(bsp, vmf)` returns no errors: missing or loose assets, props without
+      `.phy` and props compiled with `solid 0` are all in one ranked fix list, not spread
+      across three reports.
 
 ## 6. Gate
 

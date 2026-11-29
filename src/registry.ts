@@ -35,6 +35,7 @@ import { loadingScreenTools } from "./textures/typescript/tools/loadingscreen.js
 import { vmtCheckTools } from "./textures/typescript/tools/vmtcheck.js";
 import { soundCheckTools } from "./audio/typescript/tools/soundcheck.js";
 import { depsTools } from "./maps/typescript/tools/deps.js";
+import { mapAssetTools } from "./maps/typescript/tools/mapassets.js";
 import { dmxTools } from "./formats/typescript/tools/dmx.js";
 import { dmxSmdTools } from "./models/typescript/tools/dmxsmd.js";
 import { gltfTools } from "./models/typescript/tools/gltf.js";
@@ -307,6 +308,7 @@ export const allTools: AnyToolDef[] = [
   ...organiseTools,
   ...optimiseTools,
   ...depsTools,
+  ...mapAssetTools,
   ...wiringTools,
   ...vmfEditTools,
   ...compileTools,
