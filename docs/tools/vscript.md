@@ -1,6 +1,6 @@
 # VScript authoring
 
-7 tools: Squirrel source: writing and checking .nut files, DirectorOptions and include paths.
+8 tools: Squirrel source: writing and checking .nut files, DirectorOptions and include paths.
 
 Part of the [tool catalogue](README.md). Generated from the registry by `pnpm docs:tools`.
 
@@ -17,6 +17,7 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 
 | Tool | What it does |
 |---|---|
+| `read_nuc_source` | Finds the readable source behind an L4D2 `.nuc` script. |
 | `read_script_catalog` | Lists the VScript files the SDK and game carry: `.nut` source, `.nuc` compiled, or both, by category (`usetargets`, `entitygroups`, `mutations`, `anv*`, `director`, `root`) with bytes, `IncludeScript` edges and whether only the compiled file exists. |
 
 ## Director options

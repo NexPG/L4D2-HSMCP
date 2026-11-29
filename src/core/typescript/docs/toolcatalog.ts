@@ -183,7 +183,11 @@ const AREAS: Area[] = [
     slug: "vscript",
     title: "VScript authoring",
     covers: "Squirrel source: writing and checking .nut files, DirectorOptions and include paths",
-    groups: { "VScript source": ["vscript"], "Script catalogue": ["scriptcatalog"], "Director options": ["directoroptions"] },
+    groups: {
+      "VScript source": ["vscript"],
+      "Script catalogue": ["scriptcatalog", "scripts/nucsource"],
+      "Director options": ["directoroptions"],
+    },
   },
   {
     slug: "runtime",

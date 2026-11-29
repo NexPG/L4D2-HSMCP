@@ -19,7 +19,7 @@ Four things are true of every row below, and worth saying once rather than in ea
   says which of these have been through a compiler, an engine, or an outside implementation.
   This one is about reach.
 
-Last checked against the tool list on 28/11/2026: **327 tools**.
+Last checked against the tool list on 29/11/2026: **328 tools**.
 
 ## The file itself
 
@@ -434,6 +434,7 @@ map and looking, or by not happening at all.
 | `check_mutation` | nothing: the mutation contract (base, MutationOptions, addoninfo) is never checked by Hammer |
 | `write_mutation` | nothing: a mutation is authored by hand or in an external tool |
 | `read_special_infected` | nothing: Hammer has no view of special-infected limits or their precedence |
+| `read_nuc_source` | nothing: Hammer never reads compiled scripts; this links a `.nuc` to the plaintext source Valve ships |
 | `read_vscript_api` | nothing: the engine's game-event list and option types are not in Hammer |
 | `check_vscript_contract` | nothing: a misspelled event hook is invisible in Hammer and in the console |
 | `write_options_probe` | nothing: Hammer cannot show the Director's merged runtime options |

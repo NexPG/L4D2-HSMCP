@@ -1,6 +1,6 @@
 # Tool catalogue
 
-327 tools. This page groups them by the job you are doing; each tool's own description is the
+328 tools. This page groups them by the job you are doing; each tool's own description is the
 authority on its arguments. Every tool states its realm (`map` for files, `local` for a host
 binary) and whether it is guarded. Writing and local tools need `confirm: true` or an entry in
 `toolAllowlist`.
@@ -134,6 +134,7 @@ binary) and whether it is guarded. Writing and local tools need `confirm: true` 
 | `write_template_spawner` | `point_template` + `env_entity_maker` pair for a `ForceSpawn` set |
 | `check_finale_contract` | one `trigger_finale`, type 0/1/2/4, script/spawn/nav-area contract |
 | `read_script_catalog` | browse the `.nut`/`.nuc` trees by category, source/nuc presence and includes |
+| `read_nuc_source` | compiled `.nuc` identity from the VPK plus the shipped plaintext `.nut` source, its functions and strings; no ICE decompiler |
 | `check_director_options` | validate `DirectorOptions`/`MutationOptions` keys, types, signs and Min/Max |
 | `write_director_options` | write or replace a `DirectorOptions`/`MutationOptions` table, preserving the rest of the `.nut`, and validate it |
 | `write_intro_camera` | `point_viewcontrol` + `logic_auto`, optional disable timer |

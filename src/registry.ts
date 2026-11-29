@@ -111,6 +111,7 @@ import { variabilityTools } from "./maps/typescript/tools/variability.js";
 import { finaleContractTools } from "./campaigns/typescript/tools/finalecontract.js";
 import { gamemodeContractTools } from "./campaigns/typescript/tools/gamemode.js";
 import { scriptCatalogTools } from "./scripts/typescript/tools/scriptcatalog.js";
+import { nucSourceTools } from "./scripts/typescript/tools/nucsource.js";
 import { directorOptionsTools } from "./scripts/typescript/tools/directoroptions.js";
 import { qcTools } from "./models/typescript/tools/qc.js";
 import { modelCheckTools } from "./models/typescript/tools/check.js";
@@ -238,6 +239,7 @@ export const allTools: AnyToolDef[] = [
   ...finaleContractTools,
   ...gamemodeContractTools,
   ...scriptCatalogTools,
+  ...nucSourceTools,
   ...directorOptionsTools,
   ...bspLumpTools,
   ...staticPropTools,

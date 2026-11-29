@@ -26,9 +26,13 @@ read_script_catalog(search: "emergency_ammo", details: true)
 read_script_catalog(category: "usetargets", limit: 1000)
 ```
 
-A `.nuc` without a `.nut` is compiled-only: it can be loaded but not read or patched here.
-A `.nut` without a `.nuc` is source the engine can execute; a shipped add-on should include it
-in `scripts/vscripts`. The catalogue is a file inventory, not a loader proof; use
+A `.nuc` is Squirrel bytecode encrypted with Valve's ICE key `SDhfi878`; this toolkit does not
+decompile it. For stock scripts, `read_nuc_source(name: "base_helicopter")` finds the compiled
+file in the VPK and the plaintext `.nut` Valve ships under `sdk_content`, and reports its
+function names and string literals; read the full script with `read_text_file` on `sourcePath`.
+When no source ships, the `.nuc` is compiled-only: it can be loaded but not read or patched
+here. A `.nut` without a `.nuc` is source the engine can execute; a shipped add-on should
+include it in `scripts/vscripts`. The catalogue is a file inventory, not a loader proof; use
 `read_vscript`/`check_vscript_contract` for content and `logic_script`/`script_execute` for the
 load path.
 
