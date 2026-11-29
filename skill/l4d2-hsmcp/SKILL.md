@@ -296,6 +296,10 @@ invent a workflow from memory.
 9. **Play test.** `workflows/playtest.md`. What counts as passed is written there, not
    inferred. The one-call form is `run_campaign_gate`: mission → lint → compile → nav →
    props → audit → finale → `nav_trouble_report` → map test with the exact BSP/nav pair.
+   The gate's `audit` stage carries `check_map_assets`'s ranked fix list: missing or loose
+   assets, props without `.phy`, `solid 0` and source lint. It does not hard-fail on stock
+   maps' own quirks, so resolve every finding before shipping anyway. Per-map order:
+   `checklists/map-ready.md`.
 
 ## Invariants
 
