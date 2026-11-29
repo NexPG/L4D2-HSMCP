@@ -1,6 +1,6 @@
 # Tool catalogue
 
-333 tools. This page groups them by the job you are doing; each tool's own description is the
+334 tools. This page groups them by the job you are doing; each tool's own description is the
 authority on its arguments. Every tool states its realm (`map` for files, `local` for a host
 binary) and whether it is guarded. Writing and local tools need `confirm: true` or an entry in
 `toolAllowlist`.
@@ -104,6 +104,7 @@ binary) and whether it is guarded. Writing and local tools need `confirm: true` 
 | `check_game_data_file` | validate melee registration, population weights, talker rules, level sounds, gamemodes convars and weapon scripts |
 | `extract_nested_archive` | list or extract a `.7z` stored as a VPK entry (nested compiled sources) |
 | `check_addon_binaries` | audit every model, WAV, VTF, particle and BSP in a VPK in one pass |
+| `write_material_set` | generate many VMTs from one template and a name list, with dry run and per-file validation |
 | `check_addon_conflicts` | duplicate paths, plugin classes, globals and `ems/` settings across installed add-ons, with the providers and what to disable |
 | `write_content_manifest` | add or remove a `.pcf`, soundscript or soundscape in the manifest the engine reads |
 | `write_localization` | write or update a `lang`/`Tokens` file, keeping UTF-16LE for closecaption |

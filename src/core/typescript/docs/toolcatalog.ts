@@ -247,6 +247,12 @@ const AREAS: Area[] = [
     groups: { "VPK and pakfile": ["vpk", "vpkverify", "vpkintegrity", "pakfile"] },
   },
   {
+    slug: "materialsets",
+    title: "Material sets",
+    covers: "generating many VMT files from one template, e.g. skybox faces or reskins",
+    groups: { "Material set writing": ["materialset"] },
+  },
+  {
     slug: "formats",
     title: "Shared formats",
     covers: "DMX datamodels",
