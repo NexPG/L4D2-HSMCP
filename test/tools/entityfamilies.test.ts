@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
+import { writeAmbientMusicTool } from "../../src/maps/typescript/tools/entityextras.js";
 import {
   writeBrushEntityTool,
   writeLogicTool,
@@ -31,6 +32,46 @@ function map(): string {
 }
 
 const entities = (path: string) => readEntities(readFileSync(path, "utf8")).entities;
+
+describe("write_ambient_music", () => {
+  it("writes a music cue with an output and keeps the origin in the world", async () => {
+    const path = map();
+    const result = (await writeAmbientMusicTool.handler(
+      {
+        path,
+        origin: [0, 0, 96],
+        message: "Music.L4D2.SurvivorAmbience",
+        targetname: "music_room",
+        outputs: [
+          {
+            output: "OnMapSpawn",
+            target: "music_room",
+            input: "PlaySound",
+            parameter: "",
+            delay: 1,
+            times: -1,
+          },
+        ],
+        confirm: true,
+      } as never,
+      ctx,
+    )) as unknown as { entityId: number; classname: string; keyvalues: Record<string, string> };
+    const entity = entities(path).find((entry) => entry.id === result.entityId)!;
+    expect(entity.classname).toBe("ambient_music");
+    expect(entity.keyvalues["message"]).toBe("Music.L4D2.SurvivorAmbience");
+    expect(entity.keyvalues["targetname"]).toBe("music_room");
+    expect(readFileSync(path, "utf8")).toContain("PlaySound");
+  });
+
+  it("refuses an origin outside Source's world", async () => {
+    await expect(
+      writeAmbientMusicTool.handler(
+        { path: map(), origin: [20000, 0, 0], message: "Music.L4D2.Test", confirm: true } as never,
+        ctx,
+      ),
+    ).rejects.toThrow(/world/);
+  });
+});
 
 describe("write_trigger", () => {
   it("writes a trigger_multiple volume with an output", async () => {
