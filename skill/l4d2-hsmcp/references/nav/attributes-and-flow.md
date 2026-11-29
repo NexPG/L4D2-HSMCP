@@ -108,6 +108,15 @@ Cannot find end area", "Flow Warning", "NAV ERRORS - Map is unplayable"). `read_
 now reports `goal-present`, `no-goal` or `empty`, its `mostlyFlat` count and
 `flowProven: false`; use it for attributes/areas, not for flow.
 
+**Why no offline `read_nav_flow`:** measured on seven stock `.nav` files (29/11/2026), only
+`c1m1_hotel` (43), `c1m4_atrium` (11) and `c2m1_highway` (214) carry `PLAYER_START` areas;
+`c1m2_streets`, `c2m5_concert` and `c5m5_bridge` carry **zero**. The start comes from the
+BSP's `info_player_start`, not from the mesh, so the `.nav` alone cannot even seed a flow
+walk. A breadth-first walk over stored connections reached a CHECKPOINT/FINALE area from
+every start that was attributed, but the mesh stores no flow distance, jump/climb cost,
+dynamic blocker or `nav_flow_target`, so that walk would prove only connectivity, not the
+Director's verdict. There is no offline substitute: keep the live report as the oracle.
+
 The console is the other oracle: `nav_analyze` prints complaints such as
 `GetGoalArea: Cannot find end area`, `Checkpoint failed to locate nearby info_change_level` or
 `NAV ERRORS - Map is unplayable`. Capture them with `-condebug`.
