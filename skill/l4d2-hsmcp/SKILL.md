@@ -154,6 +154,7 @@ material; the instructions live in one place.
 | Nav may be stale | `troubleshooting/nav-stale.md` |
 | Script may not load | `troubleshooting/vscript-not-loaded.md` |
 | Prefab, texture or clip result is wrong | `troubleshooting/mapping-edits.md` |
+| An offline VMF render is black or the tour eye is buried | Use `stand: true` and read `insideSolid`/`facesDrawn`; `troubleshooting/black-vmf-render.md` |
 | Check a door's size, hinge or swing | `references/mapping/doors.md` |
 | Mark CHECKPOINT/FINALE, or bots ignore the map | `references/nav/attributes-and-flow.md` |
 | Find a stock entity class | `references/mechanics/entity-coverage.md` |
@@ -271,6 +272,7 @@ invent a workflow from memory.
 | `troubleshooting/terrain-nav-empty.md` | nav generation says complete but the dump has 0 areas, or a terrain patch has no nav |
 | `troubleshooting/workshop-upload.md` | upload says `Invalid Parameter`, Steam is not reachable, or an update does not change the item |
 | `troubleshooting/stale-tool-catalogue.md` | `Unknown tool`, a missing output field, or the client advertising fewer tools than `health` |
+| `troubleshooting/black-vmf-render.md` | `render_vmf_view`/`render_vmf_tour` frame is black, or the eye is inside a brush |
 | `references/testing/game-environment-cleanup.md` | after any run that wrote into the game install |
 | `references/testing/multi-client.md` | two clients on one PC, the Steam-login limit, and what a single client can prove |
 

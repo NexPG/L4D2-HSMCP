@@ -10,15 +10,21 @@
  * So these are about the two things that stopped a builder looking: aiming a camera cost a
  * yaw and a pitch worked out by hand, and seeing a whole place cost one call per room.
  */
+import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { anglesTowards } from "../../src/maps/typescript/render/camera.js";
 import { contactSheet } from "../../src/maps/typescript/render/sheet.js";
 import type { Tile } from "../../src/maps/typescript/render/sheet.js";
 import type { Framebuffer } from "../../src/maps/typescript/render/raster.js";
 import { glyphPixels } from "../../src/maps/typescript/render/font.js";
 import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
-import { renderVmfTourTool } from "../../src/maps/typescript/tools/render.js";
+import {
+  renderVmfTourTool,
+  renderVmfViewTool,
+} from "../../src/maps/typescript/tools/render.js";
+import { writeBrushEntityTool } from "../../src/maps/typescript/tools/entityfamilies.js";
 import { buildScene } from "../../src/maps/typescript/space/scene.js";
 import { eyeAt, standingAt } from "../../src/maps/typescript/space/measure.js";
 import { readFileSync } from "node:fs";
@@ -36,6 +42,67 @@ const frame = (w: number, h: number): Framebuffer => ({
   invDepth: new Float32Array(w * h),
 });
 const tile = (label: string, w = 16, h = 12): Tile => ({ label, frame: frame(w, h) });
+
+const scratch = mkdtempSync(join(tmpdir(), "hsmcp-tour-"));
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+
+describe("a volume brush must not swallow the camera", () => {
+  it("keeps the tour out of a nav attribute region over the spawn", async () => {
+    const path = join(scratch, "volume.vmf");
+    copyFileSync(join(FIXTURES, "hmcp_probe.vmf"), path);
+    await writeBrushEntityTool.handler(
+      {
+        path,
+        classname: "func_nav_attribute_region",
+        bounds: { mins: [-32, -32, 0], maxs: [32, 32, 96] },
+        keyvalues: { spawnflags: "2048" },
+        outputs: [],
+        material: "TOOLS/TOOLSNODRAW",
+        confirm: true,
+      } as never,
+      ctx,
+    );
+    const r = (await renderVmfTourTool.handler(
+      {
+        path,
+        step: 16,
+        maxCells: 4_000_000,
+        minRoomArea: 4096,
+        fov: 90,
+        width: 320,
+        height: 240,
+      } as never,
+      ctx,
+    )) as unknown as {
+      roomCount: number;
+      views: Array<{ insideSolid: boolean; voidFraction: number }>;
+      notes: string[];
+    };
+    expect(r.roomCount).toBeGreaterThan(0);
+    expect(r.views.length).toBeGreaterThan(0);
+    expect(r.views.every((view) => !view.insideSolid)).toBe(true);
+    expect(r.views.every((view) => view.voidFraction < 0.9)).toBe(true);
+  });
+
+  it("uses eyeHeight as the standing height, not a second lift", async () => {
+    const r = (await renderVmfViewTool.handler(
+      {
+        path: join(FIXTURES, "hmcp_probe.vmf"),
+        origin: [0, 0, 0],
+        stand: true,
+        eyeHeight: 32,
+        fov: 90,
+        width: 320,
+        height: 240,
+        near: 4,
+      },
+      ctx,
+    )) as unknown as { origin: number[]; facesDrawn: number; insideSolid: boolean };
+    expect(r.origin[2]).toBeCloseTo(32, 1);
+    expect(r.insideSolid).toBe(false);
+    expect(r.facesDrawn).toBeGreaterThan(0);
+  });
+});
 
 describe("aiming a camera at a place", () => {
   it("looks along +x at yaw 0, and along +y at yaw 90", () => {

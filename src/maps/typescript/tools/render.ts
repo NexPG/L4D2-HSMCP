@@ -116,7 +116,10 @@ export const renderVmfViewTool = defineTool({
     eyeHeight: z
       .number()
       .default(0)
-      .describe("Added to the origin's z. 64 is Source's standing eye height."),
+      .describe(
+        "Added to the origin's z. With `stand`, it replaces Source's 64-unit eye height " +
+          "instead of being added a second time.",
+      ),
     fov: z.number().min(10).max(150).default(90).describe("Horizontal field of view."),
     width: z.number().int().min(64).max(1024).default(480),
     height: z.number().int().min(64).max(1024).default(360),
@@ -181,16 +184,20 @@ export const renderVmfViewTool = defineTool({
     // made to `measure_vmf_clearance`, carried to the tool that shows the result: a point on
     // the floor puts the eye in the floor, and the picture is the inside of a slab.
     if (args.stand) {
-      const stood = eyeAt(scene, origin);
+      // `eyeAt` already lifts to eye height. Adding eyeHeight again afterwards buried the
+      // camera in the ceiling (or floor) whenever a caller asked for a different height.
+      const stood = eyeAt(scene, origin, args.eyeHeight !== 0 ? args.eyeHeight : 64);
       if (stood[2] !== origin[2]) {
         notes.push(
           `Stood up: the eye moved from z ${Math.round(origin[2])} to ${Math.round(stood[2])}, ` +
-            `which is Source's own eye height above the floor under that point.`,
+            `${args.eyeHeight !== 0 ? "at the requested height" : "at Source's own eye height"} ` +
+            `above the floor under that point.`,
         );
       }
       origin = stood;
+    } else if (args.eyeHeight !== 0) {
+      origin = [origin[0], origin[1], origin[2] + args.eyeHeight];
     }
-    if (args.eyeHeight !== 0) origin = [origin[0], origin[1], origin[2] + args.eyeHeight];
 
     const target = args.lookAtEntity
       ? (originOf(source, args.lookAtEntity) ??
@@ -418,7 +425,11 @@ export const renderVmfTourTool = defineTool({
         (scene.mins[1] + scene.maxs[1]) / 2,
         (scene.mins[2] + scene.maxs[2]) / 2,
       ];
-      wanted.push({ label: "SPAWN", from: seeds[0] ?? spawn ?? centre, at: centre });
+      // voxelise rejects a seed that sits inside a brush. Using seeds[0] here put the
+      // fallback camera inside its own spawn volume and produced a black tile.
+      const safeSeed =
+        seeds.find((seed) => pointInSolid(scene, eyeAt(scene, seed)) === null) ?? spawn ?? centre;
+      wanted.push({ label: "SPAWN", from: safeSeed, at: centre });
     }
 
     const omitted = wanted.slice(MAX_TILES).map((w) => w.label);

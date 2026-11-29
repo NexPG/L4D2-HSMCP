@@ -122,6 +122,15 @@ const NON_SOLID_CLASSES = new Set([
   "func_areaportalwindow",
   "func_viscluster",
   "func_instance_parms",
+  // L4D2's trigger-like volume brushes: changelevel and nav attribute regions are drawn with
+  // TOOLSNODRAW but are not walls. Counting them solid puts a camera inside its own trigger,
+  // which backface-culls every face and renders a black frame.
+  "info_changelevel",
+  "func_nav_attribute_region",
+  "func_nav_blocker",
+  "func_nav_avoidance_obstacle",
+  "func_nav_connection_blocker",
+  "env_player_blocker",
 ]);
 
 export interface SceneFace {
