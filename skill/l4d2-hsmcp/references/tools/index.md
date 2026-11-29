@@ -1,6 +1,6 @@
 # Tool catalogue
 
-330 tools. This page groups them by the job you are doing; each tool's own description is the
+331 tools. This page groups them by the job you are doing; each tool's own description is the
 authority on its arguments. Every tool states its realm (`map` for files, `local` for a host
 binary) and whether it is guarded. Writing and local tools need `confirm: true` or an entry in
 `toolAllowlist`.
@@ -100,7 +100,8 @@ binary) and whether it is guarded. Writing and local tools need `confirm: true` 
 
 | Tool | Use |
 |---|---|
-| `validate_addon` | check addoninfo, every `.nut`, the three manifests, closecaption encoding, and bundled `.nav` freshness against its `.bsp` before packing |
+| `validate_addon` | check addoninfo, every `.nut`, the three manifests, closecaption encoding, game data files, and bundled `.nav` freshness against its `.bsp` before packing |
+| `check_game_data_file` | validate melee registration, population weights, talker rules, level sounds, gamemodes convars and weapon scripts |
 | `check_addon_conflicts` | duplicate paths, plugin classes, globals and `ems/` settings across installed add-ons, with the providers and what to disable |
 | `write_content_manifest` | add or remove a `.pcf`, soundscript or soundscape in the manifest the engine reads |
 | `write_localization` | write or update a `lang`/`Tokens` file, keeping UTF-16LE for closecaption |

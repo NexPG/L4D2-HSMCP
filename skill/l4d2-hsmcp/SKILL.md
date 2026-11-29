@@ -167,7 +167,7 @@ material; the instructions live in one place.
 
 If the table has no row for the request, use one of the four indexes before guessing:
 
-- **Tools by job:** [`references/tools/index.md`](references/tools/index.md), 330 tools
+- **Tools by job:** [`references/tools/index.md`](references/tools/index.md), 331 tools
   grouped by job; every tool's own description is the argument reference.
 - **Symptom or error:** the mistakes table above, then `troubleshooting/` and the
   `troubleshooting/` row in the reference map.
@@ -214,6 +214,7 @@ invent a workflow from memory.
 | `references/scripting/addons.md` | pure VScript addons: the three `*_addon.nut` scripts, library/plugin hosts, `ems` settings, event hooks, item control and probes |
 | `references/scripting/engine-hooks.md` | the six C++ → VScript callbacks, return conventions, multiplexers, load order and the hook snapshot |
 | `references/scripting/netprops.md` | changing live weapon/player/infected values with `NetProps` and proving the write took effect |
+| `references/scripting/game-data-files.md` | weapon, melee, population, talker, level-sounds and gamemodes files that an add-on replaces by path |
 | `references/scripting/game-events.md` | `info_game_event_proxy`'s FGD list vs the 338 VScript events, and how to read each |
 | `references/testing/console.md` | console commands, `-condebug`, nav and entity debugging |
 | `references/testing/harness.md` | ordered log markers, probe scripts, the Steam-logon limit, main-menu/Add-ons navigation, Workshop subscription and the console overlay |

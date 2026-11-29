@@ -1,6 +1,6 @@
 # Addons
 
-9 tools: addoninfo, scaffolding, validation, installation and installed-add-on conflicts.
+10 tools: addoninfo, scaffolding, validation, installation and installed-add-on conflicts.
 
 Part of the [tool catalogue](README.md). Generated from the registry by `pnpm docs:tools`.
 
@@ -22,3 +22,9 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 | Tool | What it does |
 |---|---|
 | `check_addon_conflicts` | Audits installed L4D2 add-ons for the four collisions that matter: the same resource path (the Add-ons menu's red conflict), the same plugin class, the same top-level global, and the same `ems/` settings path. |
+
+## Game data files
+
+| Tool | What it does |
+|---|---|
+| `check_game_data_file` | Validates one L4D2 game data file by its path: melee registration and manifest, infected population weights, talker response rules, per-map level sounds, gamemodes convar blocks, game soundscripts and weapon scripts. |

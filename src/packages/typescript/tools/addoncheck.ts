@@ -13,6 +13,7 @@ import { resolveInput } from "../../../core/typescript/tools/paths.js";
 import { parse } from "../../../formats/typescript/kv/parse.js";
 import type { KvNode } from "../../../formats/typescript/kv/parse.js";
 import { readNav } from "../../../maps/typescript/tools/compile.js";
+import { checkGameData, dataFamily } from "./gamedata.js";
 
 const FINDING = z.object({
   severity: z.enum(["error", "warning", "info"]),
@@ -292,6 +293,29 @@ export const validateAddonTool = defineTool({
             file: name,
           });
         }
+      }
+    }
+
+    for (const file of files) {
+      const relativePath = relative(dir, file).replace(/\\/g, "/");
+      if (dataFamily(relativePath) === null) continue;
+      try {
+        const report = checkGameData(file, dir);
+        for (const finding of report.findings) {
+          findings.push({
+            severity: finding.severity,
+            rule: `data-${finding.rule}`,
+            message: finding.message,
+            file: relativePath,
+          });
+        }
+      } catch (error) {
+        findings.push({
+          severity: "error",
+          rule: "data-read",
+          message: `${relativePath} could not be checked: ${(error as Error).message}`,
+          file: relativePath,
+        });
       }
     }
 

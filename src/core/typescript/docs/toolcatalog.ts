@@ -225,6 +225,7 @@ const AREAS: Area[] = [
     groups: {
       "Addon manifests and installation": ["addon", "addoncheck", "manifests", "workspace"],
       "Installed-add-on conflicts": ["addonconflicts"],
+      "Game data files": ["gamedata"],
     },
   },
   {
