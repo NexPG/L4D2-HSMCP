@@ -1190,6 +1190,14 @@ def _vtf_resources(req: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+@verb("addon_binaries")
+def _addon_binaries(req: dict[str, Any]) -> dict[str, Any]:
+    """Bulk audit of the binary assets in a VPK, using srctools for every format."""
+    from binaries import addon_binaries
+
+    return addon_binaries(req)
+
+
 @verb("archive_7z")
 def _archive_7z(req: dict[str, Any]) -> dict[str, Any]:
     """Lists or extracts a nested .7z archive (a VPK member copied to a local file).

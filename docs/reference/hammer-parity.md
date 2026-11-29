@@ -1,4 +1,4 @@
-﻿# Hammer, command by command
+# Hammer, command by command
 
 The question this answers is "can an agent do everything a mapper can do in Hammer", and
 the reason it exists as a table rather than as a sentence is that the sentence is not
@@ -19,7 +19,7 @@ Four things are true of every row below, and worth saying once rather than in ea
   says which of these have been through a compiler, an engine, or an outside implementation.
   This one is about reach.
 
-Last checked against the tool list on 29/11/2026: **332 tools**.
+Last checked against the tool list on 29/11/2026: **333 tools**.
 
 ## The file itself
 
@@ -451,6 +451,7 @@ map and looking, or by not happening at all.
 | `check_vpk_integrity` | nothing: Hammer has no archive-wide CRC / missing-archive check |
 | `check_game_data_file` | nothing: the editor cannot validate an add-on's KeyValues data files |
 | `extract_nested_archive` | nothing: Hammer cannot open a nested archive inside a VPK |
+| `check_addon_binaries` | nothing: Hammer has no archive-wide asset audit |
 | `run_vpk_extract` | nothing |
 | `read_workshop_account` | nothing: Hammer has no Workshop account, item count or Cloud quota view |
 | `read_workshop_items` | nothing: the editor cannot list or search the account's Workshop items |

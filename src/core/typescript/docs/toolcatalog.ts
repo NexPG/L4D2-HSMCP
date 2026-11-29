@@ -227,6 +227,7 @@ const AREAS: Area[] = [
       "Installed-add-on conflicts": ["addonconflicts"],
       "Game data files": ["gamedata"],
       "Nested archives": ["archive"],
+      "Binary audit": ["binaries"],
     },
   },
   {

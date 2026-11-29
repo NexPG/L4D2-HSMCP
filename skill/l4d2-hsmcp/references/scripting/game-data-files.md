@@ -75,6 +75,9 @@ Melee registration has three links: the script, the `file` line in `melee_manife
 the weapon name in each mission's `meleeweapons` list. The first two are checked by
 `check_game_data_file`; the third needs the mission file and is a campaign concern.
 
+For a whole archive, `check_addon_binaries` reports every model's companions and sequence
+count, every WAV's format, every VTF's parse state and every particle/BSP fact in one pass.
+
 A nested `.7z` inside a VPK is a different case: `extract_nested_archive` lists or extracts it through
 the Python sidecar. Extraction needs a writable directory and `confirm: true`; listing is
 read-only.

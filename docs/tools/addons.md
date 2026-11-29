@@ -1,6 +1,6 @@
 # Addons
 
-11 tools: addoninfo, scaffolding, validation, installation and installed-add-on conflicts.
+12 tools: addoninfo, scaffolding, validation, installation and installed-add-on conflicts.
 
 Part of the [tool catalogue](README.md). Generated from the registry by `pnpm docs:tools`.
 
@@ -34,3 +34,9 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 | Tool | What it does |
 |---|---|
 | `extract_nested_archive` | Lists or extracts a nested .7z archive stored as a VPK entry. |
+
+## Binary audit
+
+| Tool | What it does |
+|---|---|
+| `check_addon_binaries` | Audits every binary asset in a VPK in one pass: model companions and sequence counts, WAV format/loop facts, VTF parse state, particle system counts and compiled map facts. |
