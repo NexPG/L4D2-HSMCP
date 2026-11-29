@@ -5,6 +5,34 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.336-alpha - 2026-11-29
+
+- **The model catalog is now queryable by fact.** `read_model_catalog` filters the stock VPK
+  by measured hull, `$staticprop`, `.phy` and material, with paging and size sort. A separate
+  pass showed the "missing" atmosphere writers already exist; only `write_ambient_music`
+  lacked handler tests, which it now has.
+- **Decompiled sequences keep what the MDL stores.** `activitymodifier`, per-sequence
+  `iklock`, `keyvalues`, `node`/`transition` and `worldspace` are written; `delta` is
+  reported. Weight-list A/B corrected: `v_huntingrifle` has 18 non-default lists, all on
+  vertex-less finger bones, so none survive the stock-compiler filter.
+- **Skill navigation and entity findability.** The tool catalogue now lists all 329 tools;
+  Contents bullets are checked by a test, every registered tool must appear in the catalogue,
+  and `read_entity_coverage` returns all 219 stock class names. Family pages own the classes
+  they describe. `read_fgd_class` reports which FGD declares a class, so a merged community
+  class is not mistaken for stock.
+- **Compile and audit gaps are closed.** `read_nuc_source` links a compiled `.nuc` to the
+  plaintext source Valve ships instead of reimplementing ICE; `check_map_assets` returns one
+  ranked fix list from dependencies, static props and source lint, and `run_campaign_gate`'s
+  audit stage carries it. Hammer++ parity is accounted for; the only gaps are mouse, 3D view,
+  selection, engine nav and save semantics, plus HLMV in headless.
+- **Workshop handler tests run without Steam.** `setSteamClientForTests` and
+  `setLegacyUpdateForTests` pin `clearPreview`, `clearTags`, `keyValueTags`,
+  `contentDescriptors`, the 40-page cap, `needsAgreement` and error wording.
+- **Flow has no offline oracle.** Seven stock meshes: only c1m1, c1m4 and c2m1 carry
+  PLAYER_START; the mesh stores no flow distance or jump/climb cost. `nav_trouble_report`
+  stays the authority.
+- Tool count: 329. Tests: 269 files, 2,121 passed, 32 skipped.
+
 ## 0.0.335-alpha - 2026-11-28
 
 - **Foundation addons are required items, not copies.** A Workshop add-on can be a library,
