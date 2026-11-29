@@ -86,6 +86,22 @@ describe("check_game_data_file", () => {
     expect(rules(path)).toEqual([]);
   });
 
+  it("validates a colour-correction LUT and its .pwl companion", () => {
+    const dir = join(scratch, "correction", "materials", "correction");
+    mkdirSync(dir, { recursive: true });
+    const main = join(dir, "c1_main.raw");
+    writeFileSync(main, Buffer.alloc(98304));
+    const withoutPair = checkGameData(main, dir);
+    expect(withoutPair.family).toBe("color-correction");
+    expect(withoutPair.findings.map((f) => f.rule)).toContain("color-correction-pair");
+    expect(withoutPair.findings.map((f) => f.rule)).not.toContain("color-correction-size");
+    writeFileSync(join(dir, "c1_main.pwl.raw"), Buffer.alloc(98304));
+    expect(checkGameData(main, dir).findings).toEqual([]);
+    const short = join(dir, "short.raw");
+    writeFileSync(short, Buffer.alloc(100));
+    expect(checkGameData(short, dir).findings.map((f) => f.rule)).toContain("color-correction-size");
+  });
+
   it("is called by validate_addon for a shipped data file", async () => {
     const dir = join(scratch, "addon-with-data");
     mkdirSync(join(dir, "scripts"), { recursive: true });

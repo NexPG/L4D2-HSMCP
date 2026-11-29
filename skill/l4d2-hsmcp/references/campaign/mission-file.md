@@ -37,6 +37,22 @@ level: `"Version"`, `"VersusCompletionScore"`, a mod's own field. Structural key
 `modes`, `Map`, `convar`) keep their dedicated fields and are refused there, so the writer
 cannot produce two conflicting copies. Nothing in the mission format is closed to the agent.
 
+Two common uses deserve a concrete example because they look like dedicated features:
+
+```js
+// mission level: which melee weapons this campaign offers
+keyvalues: { meleeweapons: "fireaxe;crowbar;riotshield", survivor_set: "1" }
+// chapter level: alternate infected bodies and their viewmodel arms
+keyvalues: {
+  TankVariant: "models/infected/hulk_l4d1.mdl",
+  HunterArmsVariant: "models/v_models/weapons/v_claw_hunter_l4d1.mdl"
+}
+```
+
+These are ordinary KeyValues pairs; the parser preserves them and the writer emits them
+verbatim. A model named here must exist at that path in the mount order or the chapter falls
+back to the stock model.
+
 ## Rules that decide whether the game sees it
 
 | Rule | Failure it prevents |

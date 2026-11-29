@@ -24,7 +24,8 @@ export type DataFamily =
   | "level-sounds"
   | "gamemodes"
   | "game-sounds"
-  | "weapon-data";
+  | "weapon-data"
+  | "color-correction";
 
 export interface DataFinding {
   severity: "error" | "warning" | "info";
@@ -49,6 +50,7 @@ export function dataFamily(path: string): DataFamily | null {
   if (p.endsWith("/scripts/gamemodes.txt")) return "gamemodes";
   if (/scripts\/game_sounds_[^/]*\.txt$/.test(p)) return "game-sounds";
   if (/scripts\/weapon_[^/]*\.txt$/.test(p)) return "weapon-data";
+  if (/materials\/correction\/[^/]+\.raw$/.test(p)) return "color-correction";
   return null;
 }
 
@@ -101,6 +103,25 @@ export function checkGameData(path: string, root: string | null = null): {
     }
     for (const name of ruleTargets) {
       if (!responses.includes(name)) add("warning", "talker-unresolved-response", `a Rule points at Response ${name}, which is not defined`);
+    }
+    return { family, facts, findings };
+  }
+
+  if (family === "color-correction") {
+    const bytes = readFileSync(path);
+    facts.bytes = bytes.length;
+    facts.pairedPwl = false;
+    // 16^3 look-up table x 3 channels x one byte. Valve's own correction files and every
+    // shipped correction add-on use this size; a mismatch makes the engine ignore the LUT.
+    if (bytes.length !== 98304) {
+      add("error", "color-correction-size", `${basename(path)} is ${bytes.length} bytes; L4D2 correction LUTs are 98304`);
+    }
+    if (!/\.pwl\.raw$/i.test(path) && root) {
+      const paired = path.replace(/\.raw$/i, ".pwl.raw");
+      facts.pairedPwl = existsSync(paired);
+      if (!facts.pairedPwl) {
+        add("warning", "color-correction-pair", `${basename(path)} has no ${basename(paired)} companion; shipped corrections come in pairs`);
+      }
     }
     return { family, facts, findings };
   }
@@ -224,7 +245,7 @@ export const checkGameDataTool = defineTool({
   description:
     "Validates one L4D2 game data file by its path: melee registration and manifest, infected " +
     "population weights, talker response rules, per-map level sounds, gamemodes convar blocks, " +
-    "game soundscripts and weapon scripts. These ship at stock paths and are read by the engine " +
+    "game soundscripts, weapon scripts and materials/correction LUTs. These ship at stock paths and are read by the engine " +
     "without scripts; their failures are silent. Read-only, no game launch.",
   realm: "map",
   inputSchema: {

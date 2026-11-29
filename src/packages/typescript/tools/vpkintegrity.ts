@@ -6,6 +6,7 @@
  * happened to read. The study found exactly one such VPK among 421. This tool reads all
  * entries, checks their CRC-32 and reports unreadable ones by path.
  */
+import { extname } from "node:path";
 import { z } from "zod";
 import { crc32, readVpkEntry } from "../../../formats/typescript/formats/vpk.js";
 import { openVpk } from "../../../formats/typescript/formats/vpkio.js";
@@ -34,6 +35,8 @@ export const checkVpkIntegrityTool = defineTool({
     crcMismatches: z.array(z.string()),
     unreadable: z.array(z.object({ path: z.string(), why: z.string() })),
     preloadEntries: z.array(z.string()),
+    /** Extensions this server has no semantic reader for; still extracted, not understood. */
+    unsupportedFormats: z.array(z.object({ extension: z.string(), count: z.number() })),
     note: z.string(),
   },
   handler: (args, ctx) => {
@@ -57,6 +60,16 @@ export const checkVpkIntegrityTool = defineTool({
       }
     }
 
+    const KNOWN = new Set([
+      ".wav", ".vtf", ".vmt", ".vtx", ".mdl", ".nut", ".vvd", ".txt", ".phy", ".smd",
+      ".ani", ".raw", ".nav", ".pcf", ".bsp", ".qc", ".res", ".mp3", ".jpg", ".png",
+    ]);
+    const unknown = new Map<string, number>();
+    for (const entry of archive.entries) {
+      const extension = extname(entry.path).toLowerCase() || "(none)";
+      if (!KNOWN.has(extension)) unknown.set(extension, (unknown.get(extension) ?? 0) + 1);
+    }
+
     return {
       path: archive.path,
       version: archive.version,
@@ -72,6 +85,9 @@ export const checkVpkIntegrityTool = defineTool({
       crcMismatches,
       unreadable,
       preloadEntries,
+      unsupportedFormats: [...unknown.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([extension, count]) => ({ extension, count })),
       note:
         "A bad stored CRC means the bytes are not what the tree describes; an unreadable " +
         "entry is usually a missing numbered archive. Neither is visible in vpk.exe's exit code.",

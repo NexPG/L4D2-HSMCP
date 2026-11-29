@@ -267,6 +267,7 @@ describe("vpk tools", () => {
       crcChecked: number;
       unreadable: Array<{ path: string; why: string }>;
       crcMismatches: string[];
+      unsupportedFormats: Array<{ extension: string; count: number }>;
     };
     expect(r.overall).toBe("fail");
     expect(r.entryCount).toBe(3);
@@ -275,6 +276,7 @@ describe("vpk tools", () => {
     expect(r.unreadable[0]!.path).toBe("scripts/vscripts/vsjockey.nut");
     expect(r.unreadable[0]!.why).toMatch(/archive 0/);
     expect(r.crcMismatches).toEqual([]);
+    expect(r.unsupportedFormats).toEqual([]);
   });
 
   it("passes a VPK built from a staging tree", async () => {

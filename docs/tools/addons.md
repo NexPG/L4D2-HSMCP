@@ -27,4 +27,4 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 
 | Tool | What it does |
 |---|---|
-| `check_game_data_file` | Validates one L4D2 game data file by its path: melee registration and manifest, infected population weights, talker response rules, per-map level sounds, gamemodes convar blocks, game soundscripts and weapon scripts. |
+| `check_game_data_file` | Validates one L4D2 game data file by its path: melee registration and manifest, infected population weights, talker response rules, per-map level sounds, gamemodes convar blocks, game soundscripts, weapon scripts and materials/correction LUTs. |

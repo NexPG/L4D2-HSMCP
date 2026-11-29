@@ -9,6 +9,7 @@ these files directly; there is no script to debug when one is ignored.
 
 - Files and what they control
 - Why a wrong file is silent
+- Colour correction LUTs
 - Checking a data file
 - Population weights
 - Talker files are not KeyValues
@@ -25,6 +26,7 @@ these files directly; there is no script to debug when one is ignored.
 | `maps/<map>_level_sounds.txt` | named sound events, `rndwave` and `GameData` music routing |
 | `scripts/gamemodes.txt` | a mode's `convar` block, e.g. common limit and mob sizes |
 | `scripts/game_sounds_*.txt` | weapon and impact sound events |
+| `materials/correction/*.raw` + `*.pwl.raw` | colour correction as a 98,304-byte LUT |
 
 A file at the stock path replaces the stock file. Keep the keys you are not changing: the
 engine reads the archive's copy, not a merge with the game's version.
@@ -59,6 +61,13 @@ group with no positive weights is an error. Model names omit `.mdl` and the dire
 KeyValues parser rejects them, so `check_game_data_file` reads them line by line. A
 `Response Name` followed by `{` is a definition; the same words alone inside a `Rule` block
 are a reference.
+
+## Colour correction LUTs
+
+A colour-correction add-on does not need a `.vmt` or a script: it ships two 98,304-byte `.raw`
+files at `materials/correction/<name>.raw` and `<name>.pwl.raw`. The map's `color_correction`
+entity names the first one in `filename`. `check_game_data_file` validates the size and the
+companion file; it never interprets the lookup table itself.
 
 ## Dependency chain
 
