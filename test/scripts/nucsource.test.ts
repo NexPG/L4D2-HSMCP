@@ -10,13 +10,13 @@ import { afterAll, describe, expect, it } from "vitest";
 import { writeVpk } from "../../src/formats/typescript/formats/vpk.js";
 import { readNucSourceTool } from "../../src/scripts/typescript/tools/nucsource.js";
 import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
-import { ctx as sharedCtx } from "../support/env.js";
+import { ctx as sharedCtx, has } from "../support/env.js";
 
 const ctx = sharedCtx as unknown as ToolContext;
 const scratch = mkdtempSync(join(tmpdir(), "hammer-nucsource-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
-describe("read_nuc_source", () => {
+describe.skipIf(!has.gameContent)("read_nuc_source", () => {
   it("finds a plaintext .nut shipped beside a .nuc inside an add-on VPK", async () => {
     const nut = 'printl( "loaded" );\nfunction OnBeginCustomFinaleStage( num, type ) {}\n';
     const built = writeVpk(

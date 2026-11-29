@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { writeVpk } from "../../src/formats/typescript/formats/vpk.js";
 import { checkAddonBinariesTool } from "../../src/packages/typescript/tools/binaries.js";
 import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
-import { ctx as sharedCtx } from "../support/env.js";
+import { ctx as sharedCtx, has } from "../support/env.js";
 
 const ctx = sharedCtx as unknown as ToolContext;
 const scratch = mkdtempSync(join(tmpdir(), "hammer-binaries-"));
@@ -33,7 +33,7 @@ function wav(): Buffer {
   return Buffer.concat([head, data]);
 }
 
-describe("check_addon_binaries", () => {
+describe.skipIf(!has.sidecar)("check_addon_binaries", () => {
   it("counts each family and reports a VTF whose resource table is corrupt", async () => {
     const badVtf = readFileSync(join(process.cwd(), "test", "fixtures", "hmcp_bad_sheet.vtf"));
     const built = writeVpk(new Map<string, Buffer>([

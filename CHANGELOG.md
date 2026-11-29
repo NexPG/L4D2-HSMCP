@@ -5,6 +5,14 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.340-alpha - 2026-11-29
+
+- **CI is green again.** Five tests added during the study called the Python sidecar or a
+  resolved game install without a skip guard, so the bare Windows runner failed even though
+  the logic was correct. `rename`, `vtfcheck`, `archive`, `binaries` and `nucsource` now
+  declare `has.sidecar`/`has.gameContent` dependencies. A locally simulated bare runner runs
+  1,683 tests and fails none; the CI floor is 100.
+
 ## 0.0.339-alpha - 2026-11-29
 
 - **Lump patches are now a capability.** Web documentation and a public patch generator

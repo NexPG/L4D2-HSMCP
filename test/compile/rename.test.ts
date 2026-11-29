@@ -36,7 +36,7 @@ const rename = async (
 ): Promise<Record<string, unknown>> =>
   (await runBspRename.handler({ bsp, newName, engine, confirm: true } as never, ctx)) as never;
 
-describe("run_bsp_rename without an external binary", () => {
+describe.skipIf(!has.sidecar)("run_bsp_rename without an external binary", () => {
   it("rewrites the packed map paths with the bundled reader", async () => {
     const dir = mkdtempSync(join(scratch, "native-"));
     const bsp = join(dir, "hmcp_probe.bsp");

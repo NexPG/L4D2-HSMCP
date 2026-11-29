@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
 import { checkVtfTool } from "../../src/textures/typescript/tools/vtfcheck.js";
-import { ctx as sharedCtx } from "../support/env.js";
+import { ctx as sharedCtx, has } from "../support/env.js";
 
 const ctx = sharedCtx as unknown as ToolContext;
 const scratch = mkdtempSync(join(tmpdir(), "hsmcp-vtfcheck-"));
@@ -83,7 +83,7 @@ describe("check_vtf", () => {
     expect(rules).toContain("vtf-animated-cubemap");
   });
 
-  it("fails a texture whose header is valid but whose sheet resource table is corrupt", async () => {
+  it.skipIf(!has.sidecar)("fails a texture whose header is valid but whose sheet resource table is corrupt", async () => {
     // A 64 KiB prefix of a published particle VTF. srctools rejects it with
     // "Duplicate sequence number 3!" while the 80-byte header alone looks fine.
     const source = join(process.cwd(), "test", "fixtures", "hmcp_bad_sheet.vtf");
