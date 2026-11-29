@@ -13,7 +13,7 @@
  * to avoid making, and it does it with ficool2's `bsp_rename`, which rewrites the pakfile
  * entries and the texture table rather than only the filename.
  */
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
 import { z } from "zod";
 import { runExternalTool } from "../compile/external.js";
@@ -22,6 +22,8 @@ import { assertWritable } from "../../../core/typescript/fs/guard.js";
 import { CUBEMAP2HDR_EXE, TGA2SKYBOX_EXE } from "../../../textures/typescript/tools/cubemap.js";
 import { VTFCMD_EXE } from "../../../textures/typescript/tools/vtf.js";
 import { CONFIRM, resolveInput } from "../../../core/typescript/tools/paths.js";
+import { readHeader, LUMP_PAKFILE } from "../bsp/header.js";
+import { renamePakfile } from "../bsp/pakwrite.js";
 
 /** The tool's own filename, as its author ships it. */
 export const BSP_RENAME_EXE = "bsp_rename.exe";
@@ -36,9 +38,10 @@ export const runBspRename = defineTool({
     "patches, soundscripts, anything under maps/<name>/. Renaming the file alone orphans " +
     "every one of them: the engine looks them up by the map's name, finds nothing, and " +
     "says nothing, so the symptom is Nextbots that will not path or a missing soundscape " +
-    "rather than an error. Drives ficool2's bsp_rename, which is a separate download; " +
-    "health says whether it is installed. Writes a NEW .bsp beside the old one and leaves " +
-    "the original alone.",
+    "rather than an error. The default native engine rewrites the pakfile with this " +
+    "repository's ZIP/BSP readers; engine 'external' drives ficool2's bsp_rename, whose " +
+    "availability health reports. Writes a NEW .bsp beside the old one and leaves the " +
+    "original alone.",
   realm: "local",
   guarded: true,
   inputSchema: {
@@ -46,6 +49,10 @@ export const runBspRename = defineTool({
     newName: z
       .string()
       .describe("The new map name, without the .bsp suffix. Letters, digits, _ - . only."),
+    engine: z
+      .enum(["native", "external"])
+      .default("native")
+      .describe("native uses the bundled pakfile reader/writer; external uses bsp_rename.exe."),
     confirm: CONFIRM,
   },
   outputSchema: {
@@ -90,6 +97,39 @@ export const runBspRename = defineTool({
     assertWritable(renamed, ctx.config);
 
     const bytesBefore = statSync(bsp).size;
+
+    if ((args.engine ?? "native") === "native") {
+      const oldName = basename(bsp, extname(bsp));
+      const header = readHeader(bsp);
+      const lump = header.lumps[LUMP_PAKFILE]!;
+      const result = renamePakfile(readFileSync(bsp), oldName, newName, {
+        offset: lump.offset,
+        length: lump.length,
+        layout: header.layout,
+      });
+      writeFileSync(assertWritable(renamed, ctx.config), result.bytes);
+      ctx.audit.record({
+        kind: "file_write",
+        data: { path: renamed, from: bsp, written: true, created: true, engine: "native" },
+      });
+      return {
+        bsp,
+        renamed,
+        newName,
+        written: true,
+        bytesBefore,
+        bytesAfter: statSync(renamed).size,
+        exitCode: null,
+        timedOut: false,
+        ok: true,
+        tool: "native-pakfile",
+        stdoutTail: "",
+        note:
+          `The original is untouched at ${bsp}. ${result.renamed.length} packed path(s) ` +
+          `named after ${oldName} were rewritten to ${newName}; only the pakfile lump moved. ` +
+          `read_pakfile on the result verifies the paths, and read_nav checks the mesh beside it.`,
+      };
+    }
 
     // Interactive by design -- written for a person dragging a file onto it. The three
     // lines are its two prompts and the "press any key" that follows, and feeding them is

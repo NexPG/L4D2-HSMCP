@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { LUMP_PAKFILE, readHeader } from "../../src/maps/typescript/bsp/header.js";
-import { addToPakfile, readPakfile } from "../../src/maps/typescript/bsp/pakwrite.js";
+import { addToPakfile, readPakfile, renamePakfile } from "../../src/maps/typescript/bsp/pakwrite.js";
 import type { PakTarget } from "../../src/maps/typescript/bsp/pakwrite.js";
 import { readZip, writeZip } from "../../src/maps/typescript/bsp/zip.js";
 import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
@@ -83,6 +83,39 @@ describe("zip", () => {
   it("refuses a path that escapes the archive", () => {
     expect(() => writeZip([{ name: "../evil.txt", data: Buffer.from("x") }])).toThrow(
       /refusing the in-archive path/,
+    );
+  });
+});
+
+describe("pakfile rename", () => {
+  it("rewrites only the paths named after the map", () => {
+    const first = addToPakfile(
+      syntheticBsp(),
+      [
+        { internal: "materials/maps/old/a.vmt", data: Buffer.from("texture") },
+        { internal: "maps/old.ain", data: Buffer.from("nodegraph") },
+        { internal: "materials/other.vmt", data: Buffer.from("stock") },
+      ],
+      EMPTY,
+    );
+    const result = renamePakfile(
+      first.bytes,
+      "old",
+      "new",
+      targetOf(first.bytes, first.archiveOffset),
+    );
+    expect(result.renamed.map((entry) => entry.to).sort()).toEqual([
+      "maps/new.ain",
+      "materials/maps/new/a.vmt",
+    ]);
+    const entries = readPakfile(result.bytes, targetOf(result.bytes, result.archiveOffset));
+    expect(entries.map((entry) => entry.name).sort()).toEqual([
+      "maps/new.ain",
+      "materials/maps/new/a.vmt",
+      "materials/other.vmt",
+    ]);
+    expect(entries.find((entry) => entry.name === "materials/maps/new/a.vmt")!.data.toString()).toBe(
+      "texture",
     );
   });
 });

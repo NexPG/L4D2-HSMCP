@@ -201,7 +201,7 @@ getting `ENOENT` on the first call.
 | One ranked list of asset fixes | `check_map_assets` | Missing/loose assets, missing `.phy`, `solid 0` and source lint in one order, each with its fix tool |
 | Budgets | `read_map_report` | A verdict per criterion rather than another number |
 | Walking the map to check it | `read_vmf_trace`, `read_vmf_visibility` | Hammer has no answer at all: you compile and go and look. These trace the `.vmf` itself |
-| Rename a finished map | `run_bsp_rename` | Hammer cannot: the map is compiled by then. Renaming the file alone orphans everything packed under `maps/<name>/`, silently. Drives ficool2's `bsp_rename`, a separate download |
+| Rename a finished map | `run_bsp_rename` | Hammer cannot: the map is compiled by then. Renaming the file alone orphans everything packed under `maps/<name>/`, silently. Native pakfile rewrite by default; `engine: "external"` keeps ficool2's download as an option |
 | Build cubemaps | `run_build_cubemaps` | The engine's `-buildcubemaps` launch mode: loads the map, captures every sample, writes the `.vtf` files and quits. HDR verified on the test campaign; LDR and both-mode are runnable but not yet measured |
 | Generate a nav mesh | *the running engine* | Same. `read_nav` says whether one still matches its map |
 

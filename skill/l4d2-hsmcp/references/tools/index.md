@@ -396,7 +396,7 @@ These answer "what exists in the running map", which a BSP or screenshot cannot.
 | `send_console_command` | run a console command in a live game through `WM_COPYDATA` to `Valve001`; no synthetic keys |
 | `run_build_cubemaps` | build a map's cubemaps with the engine's `-buildcubemaps` mode, and optionally pack them into a copy |
 | `read_nav` | nav header and freshness against the `.bsp` |
-| `run_bsp_rename` | rename a `.bsp` and the content packed inside it |
+| `run_bsp_rename` | rename a `.bsp` and the packed paths named after it, natively or through ficool2's helper |
 | `run_pakfile_extract` | extract a map's embedded pakfile |
 | `run_pakfile_add` | add/replace files in a map's pakfile with the native ZIP writer, no bspzip |
 | `run_tga2skybox` | six TGAs into LDR and HDR cubemaps |

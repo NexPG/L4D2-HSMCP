@@ -30,6 +30,14 @@ export interface PakAddInput {
   data: Buffer;
 }
 
+export interface PakRenameResult {
+  bytes: Buffer;
+  /** Only the entries whose in-archive path actually carried the old map name. */
+  renamed: Array<{ from: string; to: string }>;
+  entryCount: number;
+  archiveOffset: number;
+}
+
 export interface PakAddResult {
   bytes: Buffer;
   added: string[];
@@ -49,6 +57,48 @@ export function readPakfile(bsp: Buffer, target: PakTarget, path = "<bsp>"): Zip
     );
   }
   return readZip(bsp.subarray(target.offset, target.offset + target.length), `${path}#pakfile`);
+}
+
+/**
+ * Rewrites the map-name prefix on pakfile entries without touching their bytes.
+ *
+ * Source looks packed content up by the name of the map it loaded, so a renamed `.bsp` whose
+ * `materials/maps/<old>/` entries stayed behind ships a broken map with no compile error.
+ * The archive is appended and only the lump descriptor moves, the same way `addToPakfile`
+ * works; no other lump is shifted.
+ */
+export function renamePakfile(
+  bsp: Buffer,
+  oldName: string,
+  newName: string,
+  target: PakTarget,
+): PakRenameResult {
+  const existing = readPakfile(bsp, target);
+  const renamed: Array<{ from: string; to: string }> = [];
+  const materialPrefix = `materials/maps/${oldName}/`;
+  const mapPrefix = `maps/${oldName}`;
+
+  const entries = existing.map((entry) => {
+    let name = entry.name;
+    if (name.toLowerCase().startsWith(materialPrefix.toLowerCase())) {
+      name = `materials/maps/${newName}/${name.slice(materialPrefix.length)}`;
+    } else if (name.toLowerCase().startsWith(mapPrefix.toLowerCase())) {
+      const rest = name.slice(mapPrefix.length);
+      if (rest.startsWith("/") || rest.startsWith(".")) {
+        name = `maps/${newName}${rest}`;
+      }
+    }
+    if (name !== entry.name) renamed.push({ from: entry.name, to: name });
+    return { name, data: entry.data };
+  });
+
+  const archive = writeZip(entries);
+  const archiveOffset = (bsp.length + 3) & ~3;
+  const out = Buffer.alloc(archiveOffset + archive.length);
+  bsp.copy(out, 0);
+  archive.copy(out, archiveOffset);
+  setLumpDescriptor(out, LUMP_PAKFILE, target.layout, archiveOffset, archive.length);
+  return { bytes: out, renamed, entryCount: entries.length, archiveOffset };
 }
 
 /**

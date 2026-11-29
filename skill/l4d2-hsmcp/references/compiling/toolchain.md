@@ -20,7 +20,13 @@ A leak or a lint error found after a compile wastes minutes; found before, it co
   that ran.
 
 The two chains can produce different geometry from the same source. That is not automatically
-a bug; record which chain built the map.
+a bug; record which chain built the map. `run_compile` defaults to Tools++ when it is installed
+and falls back to stock; pass `toolchain: "stock"` when you need the stock chain deliberately.
+
+**Renaming a compiled map.** `run_bsp_rename` rewrites the pakfile paths named after the map
+with the repository's own ZIP/BSP readers. Renaming the `.bsp` alone orphans the packed
+nodegraph, cubemaps and manifests silently. `engine: "external"` is still available for
+ficool2's `bsp_rename.exe`, but it is no longer required.
 
 ## Reading results
 

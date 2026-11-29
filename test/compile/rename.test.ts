@@ -29,8 +29,33 @@ const packedIn = async (bsp: string): Promise<string[]> => {
   return r.largest.map((f) => f.name);
 };
 
-const rename = async (bsp: string, newName: string): Promise<Record<string, unknown>> =>
-  (await runBspRename.handler({ bsp, newName, confirm: true } as never, ctx)) as never;
+const rename = async (
+  bsp: string,
+  newName: string,
+  engine: "native" | "external" = "native",
+): Promise<Record<string, unknown>> =>
+  (await runBspRename.handler({ bsp, newName, engine, confirm: true } as never, ctx)) as never;
+
+describe("run_bsp_rename without an external binary", () => {
+  it("rewrites the packed map paths with the bundled reader", async () => {
+    const dir = mkdtempSync(join(scratch, "native-"));
+    const bsp = join(dir, "hmcp_probe.bsp");
+    copyFileSync(PROBE, bsp);
+    const before = await packedIn(bsp);
+    expect(before.length).toBeGreaterThan(0);
+    expect(before.every((name) => name.startsWith("materials/maps/hmcp_probe/"))).toBe(true);
+
+    const r = await rename(bsp, "native_probe");
+    expect(r.ok).toBe(true);
+    expect(r.tool).toBe("native-pakfile");
+    expect(r.renamed).toBe(join(dir, "native_probe.bsp"));
+    const after = await packedIn(r.renamed as string);
+    expect(after).toHaveLength(before.length);
+    expect(after.every((name) => name.startsWith("materials/maps/native_probe/"))).toBe(true);
+    // The input is never overwritten.
+    expect(existsSync(bsp)).toBe(true);
+  });
+});
 
 describe("run_bsp_rename", () => {
   it("refuses a name Source could not resolve", async () => {
