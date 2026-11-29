@@ -15,6 +15,10 @@ comparable between builds.
   [`../references/testing/entity-probes.md`](../references/testing/entity-probes.md). Start
   from the campaign menu, not `+map`, when the transition or finale is under test.
 
+For a screenshot, wait for `Telling clients to connect` and pass `waitAfterMatchMs: 15000`:
+verified live on `c1m1_hotel` — that pair captures the playable frame with survivors and
+infected. Matching a generic `Loading` pattern captures the loading art instead.
+
 ## What to check, in order
 
 1. **Campaign appears** in the campaign menu with its display title and image.

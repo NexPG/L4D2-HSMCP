@@ -11,6 +11,7 @@ followed, the escape unlocked, the credits loaded".
 ## Contents
 
 - A finale, as a timeline
+- A screenshot after loading
 - A mutation or custom mode
 - Special-infected probe
 - Effective DirectorOptions
@@ -43,6 +44,19 @@ run_map_test
 
 `withinSeconds` is measured from the previous marker, not from launch. A step that should
 follow in 20 seconds fails in 20 seconds.
+
+## A screenshot after loading
+
+A marker matching `Loading` fires while the loading art is still on screen, and the default
+1200 ms settle time is not enough. Verified live on `c1m1_hotel`: match
+`Telling clients to connect` and pass `waitAfterMatchMs: 15000` to capture the playable frame
+with survivors and a burning infected. The screenshot lands under
+`.hammer-mcp/screenshots/<map>-<time>.png`. Use the same pair for weather, skybox or lighting
+proof; a loading-screen picture proves nothing about the map.
+
+The direct launcher reports `via: "direct"` and returns the image as a real image block.
+Pass `via` explicitly when calling the handler directly — the input default is not applied on
+that path, and the output schema requires the launcher name.
 
 ## A mutation or custom mode
 

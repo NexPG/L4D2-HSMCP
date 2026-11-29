@@ -858,7 +858,7 @@ export const runMapTest = defineTool({
       // `-insecure` is for a direct launch's cheats and loose content. Through Steam it is
       // also what the client reports as `No Steam logon`, so the normal-client path keeps
       // its authentication; a listen server still accepts `sv_cheats 1`.
-      ...(args.via === "direct" ? ["-insecure"] : []),
+      ...((args.via ?? "direct") === "direct" ? ["-insecure"] : []),
       "-condebug",
       "-stringtables",
       ...(args.extraArgs ?? []),
@@ -996,7 +996,9 @@ export const runMapTest = defineTool({
     return {
       map: args.map,
       mode: args.mode ?? null,
-      via: args.via,
+      // The output schema requires the launcher that actually ran. A direct handler call does
+      // not get the input default, so report the same 'direct' path the launch code uses.
+      via: args.via ?? "direct",
       matched: reason === "matched",
       reason,
       elapsedSeconds: Math.round((Date.now() - started) / 1000),
