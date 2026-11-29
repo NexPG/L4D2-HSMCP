@@ -5,6 +5,26 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.337-alpha - 2026-11-29
+
+- **Entity class provenance.** `read_fgd_class` reports `source` for one class and
+  `declaredIn` for a listing; a class from a merged community FGD is no longer mistaken for
+  stock content.
+- **A stale client catalogue has one page.** `troubleshooting/stale-tool-catalogue.md`: compare
+  `health.tools.count`/`build.stale`, rebuild and reconnect before working around a missing tool.
+- **Five skill routing gaps closed.** Pass 2 owns the last-chapter finale; playtest routes to the
+  runtime harness and probes; world-building steps link their owning pages; `mission-file.md`
+  owns the menu `Image` asset; author identity has one wording. A read-only subagent audit found
+  them, and the fixes stay inside this project.
+- **Props land on the floor.** `write_prop floorZ` writes `origin.z = floorZ - mins.z` from the
+  model's own bounds; no agent arithmetic for sunk or floating props.
+- **Offline renders are no longer black.** `info_changelevel`, `func_nav_attribute_region` and
+  sibling volume brushes are non-solid; `stand` + `eyeHeight` no longer double-lifts the eye and
+  the tour fallback skips rejected seeds. Prevention: `troubleshooting/black-vmf-render.md`.
+- **One look at a material family.** `preview_asset(asset: "BRICK/*", limit: 8)` returns one
+  captioned contact sheet of real VTF previews; `decodePng` now reads both RGB and RGBA.
+- Tool count: 329. Tests: 270 files, 2,126 passed, 32 skipped.
+
 ## 0.0.336-alpha - 2026-11-29
 
 - **The model catalog is now queryable by fact.** `read_model_catalog` filters the stock VPK
