@@ -8,7 +8,12 @@ comparable between builds.
 - The add-on is enabled in *Extras → Add-ons*.
 - The game was restarted after the VPK was replaced.
 - `run_map_test` can launch the map and wait for a console pattern; use it for the parts that
-  can be automated, and keep the human steps for what it cannot see.
+  can be automated, and keep the human steps for what it cannot see. The marker timeline and
+  menu driving sequence are in
+  [`../references/testing/harness.md`](../references/testing/harness.md); the probe shapes
+  that prove an entity exists at runtime are in
+  [`../references/testing/entity-probes.md`](../references/testing/entity-probes.md). Start
+  from the campaign menu, not `+map`, when the transition or finale is under test.
 
 ## What to check, in order
 
@@ -26,6 +31,7 @@ comparable between builds.
 Record, in the campaign's README:
 
 - what was tested and the result of each line above;
+- the ordered log markers for the transition and finale (see `harness.md`), not just a screenshot;
 - the console log section for the transition and finale, if anything went wrong;
 - the nav dump's attributes and flow line, when bots behave unexpectedly.
 

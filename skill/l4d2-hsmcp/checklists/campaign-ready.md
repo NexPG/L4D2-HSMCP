@@ -54,7 +54,10 @@ an opinion. The per-map build order is
 ## Campaign
 
 - [ ] Mission base name equals the VPK base name.
-- [ ] `Name` is alphanumeric; `Image` resolves; chapters start at `"1"` with no gaps.
+- [ ] `Name` is alphanumeric; `Image` resolves (create with `write_loading_screen`, set with
+      `write_mission_poster`, no extension —
+      [`../references/campaign/mission-file.md`](../references/campaign/mission-file.md));
+      chapters start at `"1"` with no gaps.
 - [ ] `check_campaign` passes on the packed VPK and its mission entry.
 - [ ] `addoninfo.txt` has app 550 and `addonContent_Campaign 1`.
 - [ ] VPK entry count equals the staging file count; no `.bak`, logs or loose maps.

@@ -64,7 +64,11 @@ A chapter can carry launch convars of its own:
 ```
 
 The campaign-level `Image` is what the menu draws; chapter images are optional and live under
-`materials/vgui/`.
+`materials/vgui/`. Create the asset with `write_loading_screen` (PNG → VTF + `UnlitGeneric`
+VMT) and set the mission's `Image` with `write_mission_poster`. The value is a VGUI path with
+**no extension**; `check_campaign` reports `image-missing`, and
+[`../../troubleshooting/campaign-not-in-menu.md`](../../troubleshooting/campaign-not-in-menu.md)
+explains why a missing image can hide the campaign.
 
 ## Checking
 

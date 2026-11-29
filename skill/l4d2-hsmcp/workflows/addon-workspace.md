@@ -18,7 +18,9 @@ write_addon_workspace(name: "santa-monica", title: "Santa Monica", kind: "campai
 
 `kind` is `campaign`, `map`, `mutation`, `hud`, `model`, `vscript` or `other`. The tool refuses
 to populate a non-empty directory unless `overwrite: true`, and it writes no map and no game
-file. The author is `args.author`, then the stored `addonAuthor`, then `(ask the user)`.
+file. For a name, call `read_addon_author`; if it returns `null`, ask the user once and store
+the answer with `set_addon_author`. Never take a name from documentation, the repository or a
+previous project — `SKILL.md` **Author identity** is the one owner of this rule.
 
 **A map plan is conditional.** `kind: "campaign"` and `kind: "map"` get `plan/DESIGN.md`,
 `plan/ASSETS.md`, `plan/plan.example.json` and the five-drawing workflow. Every other kind gets

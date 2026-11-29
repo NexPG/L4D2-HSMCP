@@ -140,6 +140,8 @@ material; the instructions live in one place.
 | Workshop upload says `Invalid Parameter` | `troubleshooting/workshop-upload.md` |
 | Drive the main menu or the Add-ons screen | `references/testing/harness.md` |
 | Check a build in game | `workflows/playtest.md` |
+| Build the last chapter's finale | `references/campaign/finale.md` |
+| Create the campaign menu image and mission `Image` | `references/campaign/mission-file.md` |
 | Make a prop/model without a DCC | `workflows/make-a-prop.md` |
 | Re-skin or move a HUD screen | `workflows/hud-override.md` |
 | Change a material or resolve a patch | `workflows/material-edit.md` |

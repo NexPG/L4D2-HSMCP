@@ -41,6 +41,14 @@ work below is ordered so each step can fail cheaply.
 3. Carve only what the chapter needs: the spawn room, the play space, and the **safe room**
    at the exit with a real doorway.
 4. Add lights.
+5. Dress the world, not just the shell: `write_vmf_terrain` + `sculpt_displacement` +
+   `sew_displacement`, `write_vmf_water` with `water_lod_control`, `write_light` /
+   `write_weather`, `set_solid_class` for `func_detail`, and `write_prop` with `facing` /
+   `modelForward`. The owning rules are in
+   [`../references/mapping/terrain-water-boundaries.md`](../references/mapping/terrain-water-boundaries.md),
+   [`../references/mapping/world-dressing.md`](../references/mapping/world-dressing.md),
+   [`../references/mapping/detail-and-vis.md`](../references/mapping/detail-and-vis.md) and
+   [`../references/mapping/level-design.md`](../references/mapping/level-design.md).
 
 Checkpoint: `read_vmf_leak` says `sealed: true` and `read_vmf_rooms` shows the rooms connect.
 A leak here is a compiler error later.
@@ -61,6 +69,14 @@ A leak here is a compiler error later.
 - `prop_door_rotating_checkpoint` — in the safe room doorway.
 - `func_nav_attribute_region` — spawn, exit safe room and finale corridor; the flags and how
   they combine are in [`../references/nav/attributes-and-flow.md`](../references/nav/attributes-and-flow.md).
+
+**Last chapter only:** a `trigger_finale` type 2 (`write_finale_setup`), its
+`scripts/vscripts/<map>_finale.nut` written with `write_vscript`, `FinaleEscapeStarted` /
+`FinaleEscapeFinished` wiring and `env_outtro_stats`. A last map with only a CHECKPOINT end
+cannot be won. The full contract is
+[`../references/campaign/finale.md`](../references/campaign/finale.md) and
+[`../references/campaign/custom-finale.md`](../references/campaign/custom-finale.md); the gate
+checks it in [`../checklists/map-ready.md`](../checklists/map-ready.md) §4.
 
 Build the safe room from `references/campaign/safe-room-and-transition.md`; it is the part that
 silently fails when any piece is missing.
@@ -92,8 +108,14 @@ vertical connection the shipping mesh does not have.
 
 ## 5. Mission and add-on
 
+0. Call `read_addon_author` before writing either file. If it returns `null`, ask the user once
+   and store the answer with `set_addon_author`; use that name in `addoninfo.addonauthor` and
+   mission `Author`. The canonical rule is in `SKILL.md` under **Author identity**.
 1. `write_campaign` into `addon/missions/<name>.txt`, with the same base name the VPK will
    have. The shape and rules are in [`../references/campaign/mission-file.md`](../references/campaign/mission-file.md).
+   The menu `Image` is a hard visibility key: create the VTF with `write_loading_screen` and
+   point `write_mission_poster` at it; the path in the mission has no extension. The asset rule
+   is owned by `mission-file.md`.
 2. `addoninfo.txt`: app 550, `addonContent_Campaign 1`, campaign tag (keys:
    [`../references/campaign/addon-and-deployment.md`](../references/campaign/addon-and-deployment.md)).
 3. `run_vpk_pack` from the staging directory.

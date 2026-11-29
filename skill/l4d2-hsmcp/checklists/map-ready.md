@@ -36,14 +36,21 @@ campaign done is [`campaign-ready.md`](campaign-ready.md).
 - [ ] Escape trigger: `FinaleEscapeStarted` -> enable; `OnStartTouch` ->
       `FinaleEscapeFinished`, `RollStatsCrawl`, credits.
 - [ ] `env_outtro_stats`; a real +use object or a trigger the player can understand.
-- [ ] Test from the campaign menu, not only `+map`.
+- [ ] Test from the campaign menu, not only `+map`: ordered markers and menu steps are in
+      [`../references/testing/harness.md`](../references/testing/harness.md), probe shapes in
+      [`../references/testing/entity-probes.md`](../references/testing/entity-probes.md).
 
 ## 5. World
 
 - [ ] Boundaries: vehicles/fences/trees/buildings/cliffs, then fog; no bare ground-to-sky seam.
+      Owners: [`../references/mapping/level-design.md`](../references/mapping/level-design.md) and
+      [`../references/mapping/world-dressing.md`](../references/mapping/world-dressing.md).
 - [ ] Terrain: grid -> displace -> sculpt -> sew -> paint; keep flat under doors/props.
-- [ ] Water: `func_water_analog` + `water_lod_control`; boardwalk joined to nav.
+      Owner: [`../references/mapping/terrain-water-boundaries.md`](../references/mapping/terrain-water-boundaries.md).
+- [ ] Water: `func_water_analog` + `water_lod_control`; boardwalk joined to nav. Same owner.
 - [ ] Detail: props, grass, trash, signs, lights; keep door approaches and nav clear.
+      Owners: [`../references/mapping/detail-and-vis.md`](../references/mapping/detail-and-vis.md)
+      and `world-dressing.md`.
 - [ ] `read_static_props` / `read_model_info.hasPhysics`: a prop without `.phy` needs a clip
       brush; `spawnflags 2` is decoration only.
 - [ ] `read_static_props.solidity`: a solid prop is `solid 6`; an omitted key compiles to 0.
