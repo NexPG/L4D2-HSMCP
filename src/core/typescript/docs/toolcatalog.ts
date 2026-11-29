@@ -244,7 +244,7 @@ const AREAS: Area[] = [
     slug: "vpk",
     title: "VPK and pakfile",
     covers: "building, reading, extracting and verifying VPK archives, and editing a map's pakfile",
-    groups: { "VPK and pakfile": ["vpk", "vpkverify", "vpkintegrity", "pakfile"] },
+    groups: { "VPK and pakfile": ["vpk", "vpkverify", "vpkintegrity", "pakfile", "lumppatch"] },
   },
   {
     slug: "materialsets",

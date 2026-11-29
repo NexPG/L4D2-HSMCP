@@ -5,6 +5,17 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.339-alpha - 2026-11-29
+
+- **Lump patches are now a capability.** Web documentation and a public patch generator
+  confirmed the 20-byte header (BSP version, lump index, lump version, payload length, map
+  revision). `read_lump_patch` reads and validates it; `write_lump_patch` takes the revision
+  from the target BSP. An add-on can change a stock map's entity lump without a recompile.
+- **The last unsupported extensions have an explanation.** `lump-patches.md` documents
+  `.lmp`, compiled `.vcs` shaders and `.sht` sheet sources; `check_vpk_integrity` no longer
+  lists `.lmp` as unsupported.
+- Tool count: 336.
+
 ## 0.0.338-alpha - 2026-11-29
 
 A study of 421 installed Workshop VPKs (26,538 entries, 6.74 GB) turned into fixes and new

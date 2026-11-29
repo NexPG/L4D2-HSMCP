@@ -62,7 +62,7 @@ export const checkVpkIntegrityTool = defineTool({
 
     const KNOWN = new Set([
       ".wav", ".vtf", ".vmt", ".vtx", ".mdl", ".nut", ".vvd", ".txt", ".phy", ".smd",
-      ".ani", ".raw", ".nav", ".pcf", ".bsp", ".qc", ".res", ".mp3", ".jpg", ".png",
+      ".ani", ".raw", ".nav", ".pcf", ".bsp", ".qc", ".res", ".mp3", ".jpg", ".png", ".lmp",
     ]);
     const unknown = new Map<string, number>();
     for (const entry of archive.entries) {

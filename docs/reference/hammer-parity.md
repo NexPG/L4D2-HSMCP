@@ -19,7 +19,7 @@ Four things are true of every row below, and worth saying once rather than in ea
   says which of these have been through a compiler, an engine, or an outside implementation.
   This one is about reach.
 
-Last checked against the tool list on 29/11/2026: **334 tools**.
+Last checked against the tool list on 29/11/2026: **336 tools**.
 
 ## The file itself
 
@@ -453,6 +453,8 @@ map and looking, or by not happening at all.
 | `extract_nested_archive` | nothing: Hammer cannot open a nested archive inside a VPK |
 | `check_addon_binaries` | nothing: Hammer has no archive-wide asset audit |
 | `write_material_set` | a material browser can copy a material, but cannot generate a validated set from one template |
+| `read_lump_patch` | nothing: Hammer cannot read a standalone BSP lump patch |
+| `write_lump_patch` | nothing: the editor recompiles the whole map instead of patching a lump |
 | `run_vpk_extract` | nothing |
 | `read_workshop_account` | nothing: Hammer has no Workshop account, item count or Cloud quota view |
 | `read_workshop_items` | nothing: the editor cannot list or search the account's Workshop items |
