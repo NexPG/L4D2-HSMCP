@@ -1190,6 +1190,28 @@ def _vtf_resources(req: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+@verb("archive_7z")
+def _archive_7z(req: dict[str, Any]) -> dict[str, Any]:
+    """Lists or extracts a nested .7z archive (a VPK member copied to a local file).
+
+    py7zr is a library, not a second archive parser: the tool owns the guarded write path
+    and the sidecar only normalises its member list.
+    """
+    import py7zr
+
+    path = req["path"]
+    into = req.get("into")
+    with py7zr.SevenZipFile(path, mode="r") as archive:
+        archive_data = [
+            {"name": member.filename, "bytes": int(member.uncompressed), "directory": bool(member.is_directory)}
+            for member in archive.files
+        ]
+        if into is None:
+            return {"path": path, "read": True, "members": archive_data, "written": []}
+        archive.extractall(into)
+    return {"path": path, "read": True, "members": archive_data, "written": [m["name"] for m in archive_data]}
+
+
 @verb("cmdseq_read")
 def _cmdseq_read(req: dict[str, Any]) -> dict[str, Any]:
     """Reads Hammer's Run Map sequences through `srctools.cmdseq`.

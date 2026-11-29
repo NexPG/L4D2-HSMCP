@@ -1,4 +1,4 @@
-# Game data files in an add-on
+﻿# Game data files in an add-on
 
 Not every content add-on contains VScript. A large share of Workshop items replace a stock
 KeyValues file at the same root-relative path: weapon stats, melee registration, infected
@@ -74,6 +74,10 @@ companion file; it never interprets the lookup table itself.
 Melee registration has three links: the script, the `file` line in `melee_manifest.txt`, and
 the weapon name in each mission's `meleeweapons` list. The first two are checked by
 `check_game_data_file`; the third needs the mission file and is a campaign concern.
+
+A nested `.7z` inside a VPK is a different case: `extract_nested_archive` lists or extracts it through
+the Python sidecar. Extraction needs a writable directory and `confirm: true`; listing is
+read-only.
 
 ## See also
 

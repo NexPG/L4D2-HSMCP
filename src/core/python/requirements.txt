@@ -3,3 +3,6 @@
 # equivalent exists for BSP. An unpinned version would silently change how we parse
 # the production map between two runs.
 srctools==2.7.0
+# Nested .7z archives inside Workshop VPKs contain compiled model/animation sources.
+# py7zr is pure Python and only used by the archive verbs; no other tool depends on it.
+py7zr==1.1.4

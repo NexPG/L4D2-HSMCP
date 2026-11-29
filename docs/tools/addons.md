@@ -1,6 +1,6 @@
 # Addons
 
-10 tools: addoninfo, scaffolding, validation, installation and installed-add-on conflicts.
+11 tools: addoninfo, scaffolding, validation, installation and installed-add-on conflicts.
 
 Part of the [tool catalogue](README.md). Generated from the registry by `pnpm docs:tools`.
 
@@ -28,3 +28,9 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 | Tool | What it does |
 |---|---|
 | `check_game_data_file` | Validates one L4D2 game data file by its path: melee registration and manifest, infected population weights, talker response rules, per-map level sounds, gamemodes convar blocks, game soundscripts, weapon scripts and materials/correction LUTs. |
+
+## Nested archives
+
+| Tool | What it does |
+|---|---|
+| `extract_nested_archive` | Lists or extracts a nested .7z archive stored as a VPK entry. |
