@@ -135,4 +135,39 @@ describe("checkNut", () => {
     expect(entry?.message).toContain("global addon script");
     expect(entry?.message).not.toContain("logic_script entity");
   });
+
+  // Regression fixtures from the Workshop study: published scripts that our checker
+  // previously rejected even though the engine loads and runs them.
+  it("does not let a quoted value with a trailing comment swallow the next table key", () => {
+    // c3m4_plantation_finale.nut: A_CustomFinaleMusic5 = "..." //NEW on the line before
+    // A_CustomFinale6. `\s*` crossed the newline and made the next key the value.
+    const source = FINALE.replace(
+      "\tA_CustomFinale2 = DELAY\n",
+      '\tA_CustomFinale2 = DELAY\n\tA_CustomFinaleMusic2 = "Event.FinaleWave2" //NEW\n',
+    );
+    const report = checkNut(source);
+    // The quoted value is blanked by stripNut; what matters is that the keys on the
+    // following lines are still parsed separately, not swallowed as the music key's value.
+    expect(report.directorOptions["A_CustomFinaleValue2"]).toBe("5");
+    expect(report.stages.map((stage) => stage.type)).toEqual(["PANIC", "DELAY", "TANK"]);
+    expect(report.diagnostics.map((d) => d.rule)).not.toContain("director-stage-missing");
+    expect(report.ok).toBe(true);
+  });
+
+  it("treats a verbatim string's backslash as data, not an escape", () => {
+    // vslib/fileio.nut ships `@"\"` followed by `);`. The old checker skipped the quote
+    // after the backslash, swallowed the closing paren and reported nut-unbalanced.
+    const source = 'printl( "x" )\nfunction f()\n{\n\tt[idx] = f(@"\\\");\n}\n';
+    expect(stripNut(source)).toContain(");");
+    expect(checkNut(source).diagnostics.map((d) => d.rule)).not.toContain("nut-unbalanced");
+  });
+
+  it("does not report `then` as Lua when it is a member name", () => {
+    // vslib/responserules.nut: `if ( args.then != null )` is valid Squirrel.
+    const source = 'printl( "x" )\nif ( args.then != null )\n{\n\tprintl( "yes" );\n}\n';
+    expect(checkNut(source).diagnostics.map((d) => d.rule)).not.toContain("nut-lua-then");
+    expect(checkNut("printl( 1 )\nif x then\n").diagnostics.map((d) => d.rule)).toContain(
+      "nut-lua-then",
+    );
+  });
 });

@@ -66,8 +66,11 @@ export function stripNut(source: string): string {
   while (index < source.length) {
     const char = source[index]!;
     const next = source[index + 1];
-    if (char === "/" && next === "/") {
-      index += 2;
+    // Squirrel accepts both `//` and `#` line comments. An unblanked `#` comment left its
+    // text (including stray quotes and braces) in the structural checks; a shipped
+    // `rrlogic.nut` uses `#` on almost every line and was reported as unbalanced.
+    if ((char === "/" && next === "/") || char === "#") {
+      index += char === "#" ? 1 : 2;
       while (index < source.length && source[index] !== "\n") index += 1;
       continue;
     }
@@ -81,7 +84,12 @@ export function stripNut(source: string): string {
       continue;
     }
     if (char === '"' || char === "'" || (char === "@" && (next === '"' || next === "'"))) {
-      if (char === "@") {
+      // `@"..."` is a verbatim string: a backslash is data, not an escape, and the first
+      // matching quote closes the literal. Treating it as an escaped string swallowed the
+      // closing quote and everything after it, which broke brace balance on valid vslib
+      // scripts containing `@"\"`.
+      const verbatim = char === "@";
+      if (verbatim) {
         push(" ");
         index += 1;
       }
@@ -90,7 +98,7 @@ export function stripNut(source: string): string {
       index += 1;
       while (index < source.length) {
         const current = source[index]!;
-        if (current === "\\") {
+        if (current === "\\" && !verbatim) {
           index += 2;
           continue;
         }
@@ -165,7 +173,10 @@ export function tableBody(code: string, start: number): { body: string; end: num
 /** `key = value` pairs of a Squirrel table literal, one expression per entry. */
 function tableEntries(body: string): Record<string, string> {
   const entries: Record<string, string> = {};
-  const pattern = /([A-Za-z_]\w*)\s*=\s*([^;\n}]+)/g;
+  // `[^\S\n]*` is whitespace except a newline. `\s*` also crosses the newline after a
+  // value followed by a `// comment`, so a key on the next line became the *value* of the
+  // previous key (`A_CustomFinaleMusic5 = "..." //NEW` swallowed `A_CustomFinale6 = DELAY`).
+  const pattern = /([A-Za-z_]\w*)[^\S\n]*=[^\S\n]*([^;\n}]+)/g;
   for (const match of body.matchAll(pattern)) {
     entries[match[1]!] = match[2]!.trim().replace(/,$/, "");
   }
@@ -195,7 +206,9 @@ export function checkNut(source: string, path = "<script>"): NutReport {
   if (/\belseif\b/.test(code)) {
     diagnostics.push(diag("error", "nut-lua-elseif", "`elseif` is Lua; Squirrel uses `else if`"));
   }
-  if (/\bthen\b/.test(code)) {
+  // `args.then` and `local then = null` are valid Squirrel identifiers in response-rule
+  // libraries. The Lua keyword only follows an if/while/for condition at statement level.
+  if (/\b(if|elseif|while|for)\b[^\n;{}]*(?<!\.)\bthen\b/.test(code)) {
     diagnostics.push(diag("error", "nut-lua-then", "`then` is Lua; Squirrel needs no keyword"));
   }
   if (/\bnil\b/.test(code)) {

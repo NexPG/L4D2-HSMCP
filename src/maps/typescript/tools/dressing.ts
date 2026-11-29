@@ -247,7 +247,7 @@ export const writePostprocessTool = defineTool({
     correctionFile: z
       .string()
       .optional()
-      .describe("colorcorrection: .raw file under materials/color_correction, without the extension."),
+      .describe("color_correction: .raw file under materials/correction, without the extension."),
     minFalloff: z.number().nonnegative().default(0).describe("colorcorrection: minfalloff."),
     maxFalloff: z.number().nonnegative().default(0).describe("colorcorrection: maxfalloff."),
     maxWeight: z.number().nonnegative().default(1).describe("colorcorrection: maxweight."),
@@ -362,7 +362,7 @@ export const writePostprocessTool = defineTool({
       } else if (!/\.raw$/i.test(keyvalues["filename"])) {
         warnings.push(
           `${keyvalues["filename"]} does not end in .raw; a colour-correction file is a .raw ` +
-            `under materials/color_correction`,
+            `under materials/correction`,
         );
       }
       const [id = null] = await addEntities(path, [keyvalues], ctx);

@@ -61,7 +61,7 @@ these; use `write_point_entity`/`edit_vmf` and read the keys from the FGD.
 write_postprocess(path, kind: "tonemap", exposureMin: 0.5, exposureMax: 2, bloomScale: 1.1)
 write_postprocess(path, kind: "fade", duration: 2, amount: 255, color: [0, 0, 0])
 write_postprocess(path, kind: "colorcorrection",
-                  correctionFile: "materials/color_correction/dawn.raw",
+                  correctionFile: "materials/correction/dawn.raw",
                   minFalloff: 200, maxFalloff: 1200, maxWeight: 0.8)
 ```
 
@@ -75,7 +75,7 @@ write_postprocess(path, kind: "colorcorrection",
   (`Fade`, `StartShake`) from a trigger or `logic_auto`; the builder writes the entity, not
   the trigger.
 - L4D2's colour-correction class is **`color_correction`**, not `colorcorrection` as in some
-  other Source games. Its file is a `.raw` under `materials/color_correction`; `minfalloff`
+  other Source games. Its file is a `.raw` under `materials/correction`; `minfalloff`
   and `maxfalloff` are the radius where it fades in and out, `maxweight` how strongly it
   applies. The builder warns if the file is missing from the call or lacks `.raw`.
 - A `color_correction_volume` (a brush entity) is the other way to scope correction; this

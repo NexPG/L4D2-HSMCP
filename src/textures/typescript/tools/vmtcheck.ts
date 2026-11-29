@@ -62,9 +62,11 @@ const FINDING = z.object({
 export const checkVmtTool = defineTool({
   name: "check_vmt",
   description:
-    "Checks a .vmt as the engine will read it: known shader, `$basetexture` for a " +
-    "non-patch material, no filesystem path or .vtf suffix in the texture name, numeric " +
-    "%compile flags, duplicate keys and repaired braces. With `materialsDirs` it also checks " +
+    "Checks a .vmt as the engine will read it: known shader, a texture input for a " +
+    "non-patch material (`$basetexture` or, for Refract/Water and similar shaders, " +
+    "$normalmap/$reflecttexture/$flowmap etc.), no filesystem path or .vtf suffix in the " +
+    "texture name, numeric %compile flags, duplicate keys and repaired braces. " +
+    "With `materialsDirs` it also checks " +
     "that each named texture has a `.vtf` (or a `.vmt` for a patch include), and resolves a " +
     "patch's `include`, following a chain of patches and applying each insert/replace. It " +
     "reports the base shader, effective `$basetexture` and effective textures; a missing " +
@@ -123,11 +125,38 @@ export const checkVmtTool = defineTool({
       });
     }
     const base = document.parameters.get("$basetexture");
-    if (!patch && !base) {
+    // Refract/Water and similar shaders take their input from $normalmap, $reflecttexture,
+    // $flowmap or an envmap instead of $basetexture. Requiring $basetexture on them is a
+    // false error on valid published materials.
+    const TEXTURE_INPUTS = [
+      "$normalmap",
+      "$reflecttexture",
+      "$flowmap",
+      "$envmap",
+      "$envmapmask",
+      "$bumpmap",
+      "$hdrbasetexture",
+      "$lightmap",
+      "$detail",
+      "$mask",
+      "$selfillummask",
+      "$basetexture2",
+      "$phongwarptexture",
+      // Subrect draws another material by reference; the Infected shader's layered
+      // textures have their own key names.
+      "$material",
+      "$burndetailtexture",
+      "$gradienttexture",
+      "$woundcutouttexture",
+    ];
+    const hasOtherInput = TEXTURE_INPUTS.some((key) =>
+      [...document.parameters.keys()].some((name) => name.toLowerCase() === key),
+    );
+    if (!patch && !base && !hasOtherInput) {
       findings.push({
         severity: "error",
         rule: "vmt-basetexture",
-        message: "no $basetexture; the material draws nothing",
+        message: "no $basetexture or other texture input; the material draws nothing",
       });
     }
     if (base) {

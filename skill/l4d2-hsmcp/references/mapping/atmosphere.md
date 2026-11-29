@@ -38,7 +38,8 @@ The sound/scene group has its own page for the assets and script side:
 3. **Postprocess** — `postprocess_controller` per exterior/interior/smoke state. They are
    volumes, not global keys; `SetLocalContrastStrength` etc. are inputs.
 4. **Colour correction** — `color_correction` volumes (`filename` points at a
-   `materials/color_correction/*.raw`), with `minfalloff`/`maxfalloff`/`maxweight`.
+   `materials/correction/*.raw` — the L4D2 path, matching the stock `color_correction`
+   entities and the shipped correction add-ons), with `minfalloff`/`maxfalloff`/`maxweight`.
 5. **Tonemaps** — one `env_tonemap_controller` each for global, infected and ghost. The
    settings are inputs; `write_postprocess` adds the `logic_auto` that applies them at map
    spawn (the key mechanics are in [`world-dressing.md`](world-dressing.md)).
@@ -78,7 +79,7 @@ write_postprocess(path, kind: "tonemap", targetname: "tonemap_infected", ...)
 write_postprocess(path, kind: "tonemap", targetname: "tonemap_ghost", ...)
 write_postprocess(path, kind: "colorcorrection", origin: [0,0,64],
                   targetname: "cc_interior",
-                  correctionFile: "materials/color_correction/dawn.raw",
+                  correctionFile: "materials/correction/dawn.raw",
                   minFalloff: 200, maxFalloff: 1200, maxWeight: 0.8)
 ```
 

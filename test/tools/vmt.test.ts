@@ -429,6 +429,42 @@ describe("check_vmt patch resolution", () => {
     expect(r.overall).toBe("pass");
   });
 
+  it("accepts a Water/Refract material whose input is not $basetexture", () => {
+    // Regression from the Workshop study: 185 published materials use $normalmap or
+    // $reflecttexture with no $basetexture and were reported as `vmt-basetexture` errors.
+    const root = materials("shader-inputs");
+    const water = join(root, "concrete", "water.vmt");
+    const refract = join(root, "concrete", "refract.vmt");
+    writeFileSync(
+      water,
+      '"Water"\n{\n\t"$normalmap" "liquids/water_river_normal_sharp"\n\t"$reflecttexture" "_rt_WaterReflection"\n}\n',
+      "utf8",
+    );
+    writeFileSync(
+      refract,
+      '"Refract"\n{\n\t"$normalmap" "castorjudo/water_anim_deform"\n\t"$refractamount" ".085"\n}\n',
+      "utf8",
+    );
+    for (const path of [water, refract]) {
+      const r = checkVmtTool.handler({ path, materialsDirs: [root] }, ctx) as {
+        overall: string;
+        findings: Array<{ rule: string }>;
+      };
+      expect(r.findings.map((finding) => finding.rule)).not.toContain("vmt-basetexture");
+      // The fixture ships no VTFs, so texture-missing warnings are expected; the point is
+      // that no error remains on a valid shader input.
+      expect(r.findings.filter((finding) => finding.rule.startsWith("vmt-")).every(
+        (finding) => finding.rule === "vmt-texture-missing",
+      )).toBe(true);
+    }
+    const empty = join(root, "concrete", "empty.vmt");
+    writeFileSync(empty, '"VertexLitGeneric"\n{\n\t"$surfaceprop" "concrete"\n}\n', "utf8");
+    const bad = checkVmtTool.handler({ path: empty, materialsDirs: [root] }, ctx) as {
+      findings: Array<{ rule: string }>;
+    };
+    expect(bad.findings.map((finding) => finding.rule)).toContain("vmt-basetexture");
+  });
+
   it("names a missing include and a patch with no roots to search", () => {
     const root = materials("patch-missing");
     const path = join(root, "concrete", "broken.vmt");
