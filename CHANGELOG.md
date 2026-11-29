@@ -5,6 +5,37 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.338-alpha - 2026-11-29
+
+A study of 421 installed Workshop VPKs (26,538 entries, 6.74 GB) turned into fixes and new
+capability. Every regression fixture is a small prefix or copy of a real published file; no
+add-on id, path or value was hard-coded into the skill.
+
+- **Validators stopped failing valid content.** `checkNut` handles Squirrel verbatim strings,
+  `#` comments, quoted values with trailing comments and `then` as a member name;
+  `checkVmt` accepts shaders whose texture input is not `$basetexture`; `parseVmtSource`
+  tolerates excess trailing braces and reports them. Published-script false errors fell
+  8 → 0 and material false errors 194 → 1 (the remaining file has genuinely malformed
+  KeyValues).
+- **Checks that no longer lie.** `check_vtf` reads the resource table and fails a corrupt
+  sheet sequence that a header-only pass accepted; `vtf_resources` returns `readError`
+  instead of throwing. `check_vpk_integrity` sweeps every VPK entry for CRC and missing
+  numbered archives. `validate_addon` checks bundled `.nav` freshness and game data files.
+- **VScript contract completed.** `NAMED_HOOKS` lists the six C++ → VScript callbacks and
+  their `Mode*`/`Map*` variants; new `engine-hooks.md` and `netprops.md` pages explain
+  multiplexing, load order, the hook snapshot and prop writes. `read_nuc_source` can find a
+  plaintext `.nut` shipped beside a `.nuc` inside an add-on VPK.
+- **Data files are first-class.** `check_game_data_file` handles melee registration,
+  population weights, talker rules, level sounds, gamemodes convars, weapon scripts and
+  colour-correction LUTs; `game-data-files.md` and `materials.md` document the families.
+- **Archive and asset tooling.** `extract_nested_archive` opens a `.7z` stored as a VPK
+  member (py7zr pinned in the sidecar); `check_addon_binaries` audits every model, WAV, VTF,
+  particle and BSP in one sidecar call; `write_material_set` generates validated VMT sets
+  from one template with dry run and guarded writes.
+- **Root cause of the earlier false positives recorded:** B34 was `\s*` crossing a newline,
+  not the comment handler; B35 was a verbatim string swallowing the following `)`.
+- Tool count: 334. Tests: 274 files, 2,151 passed, 32 skipped.
+
 ## 0.0.337-alpha - 2026-11-29
 
 - **Entity class provenance.** `read_fgd_class` reports `source` for one class and
