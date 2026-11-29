@@ -8,10 +8,11 @@
  * It reads the 80-byte header only. The pixels are `read_vtf`'s job and the material that
  * points at the texture is `check_vmt`'s.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { z } from "zod";
 import { defineTool } from "../../../core/typescript/mcp/registry.js";
 import { resolveInput } from "../../../core/typescript/tools/paths.js";
+import { SidecarError, callSidecar } from "../../../core/typescript/sidecar/client.js";
 import { readVtfHeader } from "../bsp/vtf.js";
 
 const NOMIP = 0x0100;
@@ -32,11 +33,13 @@ function powerOfTwo(value: number): boolean {
 export const checkVtfTool = defineTool({
   name: "check_vtf",
   description:
-    "Checks a `.vtf` header against the rules the engine and L4D2 content follow: a `NOMIP` " +
+    "Checks a `.vtf` against the rules the engine and L4D2 content follow: a `NOMIP` " +
     "flag on a texture that still has mip levels, `NOLOD` with mips, a one-bit-alpha flag on " +
     "a format that cannot store it, non-power-of-two dimensions, a cubemap that is not square " +
     "or is animated, and a size over 4096. Finds what makes a texture look wrong or fail to " +
-    "upload, not what makes it a bad picture. Header only.",
+    "upload, not what makes it a bad picture. Reads the 80-byte header directly and, when " +
+    "the file has a body, the version 7.3+ resource table through the Python sidecar: a " +
+    "corrupt sheet sequence is an error even when the header is valid.",
   realm: "map",
   inputSchema: {
     path: z.string().describe("Path to the .vtf, absolute or relative to the repo root."),
@@ -56,7 +59,7 @@ export const checkVtfTool = defineTool({
     }),
     findings: z.array(FINDING),
   },
-  handler: (args, ctx) => {
+  handler: async (args, ctx) => {
     const path = resolveInput(args.path, ctx.config);
     if (!existsSync(path)) throw new Error(`${path} does not exist`);
     const header = readVtfHeader(readFileSync(path));
@@ -130,6 +133,39 @@ export const checkVtfTool = defineTool({
         `${header.frames} frames on an env map; animated cubemaps are not supported by the ` +
           "L4D2 shaders",
       );
+    }
+
+    // A header-only pass is not a pass: srctools also parses the version 7.3+ resource
+    // table, and a published texture can carry a corrupt sheet sequence there. Skip the
+    // check for a synthetic header with no file body (the unit-test fixtures).
+    if (statSync(path).size > 80) {
+      try {
+        const details = (await callSidecar("vtf_resources", { path, frames: false }, ctx.config, 120_000)) as {
+          read?: boolean;
+          readError?: string;
+        };
+        if (details.read === false || details.readError) {
+          add(
+            "error",
+            "vtf-resources-invalid",
+            `the VTF header is readable but its resource table is not: ${details.readError ?? "unknown parse error"}`,
+          );
+        }
+      } catch (error) {
+        if (error instanceof SidecarError && error.kind === "not_installed") {
+          add(
+            "info",
+            "vtf-resources-unchecked",
+            "the Python sidecar is not installed, so the VTF resource table was not checked",
+          );
+        } else {
+          add(
+            "error",
+            "vtf-resources-invalid",
+            `the VTF resource table could not be read: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
     }
 
     return {

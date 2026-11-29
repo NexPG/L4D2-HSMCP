@@ -29,6 +29,7 @@ import {
 } from "../../src/formats/typescript/formats/vpk.js";
 import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
 import { readVpkTool, runVpkBuildTool, runVpkExtractTool } from "../../src/packages/typescript/tools/vpk.js";
+import { checkVpkIntegrityTool } from "../../src/packages/typescript/tools/vpkintegrity.js";
 import { ctx as sharedCtx } from "../support/env.js";
 
 const ctx = sharedCtx as unknown as ToolContext;
@@ -254,6 +255,46 @@ describe("vpk tools", () => {
     expect(readFileSync(join(into, "materials", "vgui", "maps", "test.vmt"), "utf8")).toBe(
       '"UnlitGeneric" {}',
     );
+  });
+
+  it("reports an entry whose numbered archive was never shipped", async () => {
+    // A 444-byte published VPK: its tree declares vsjockey.nut in archive 0, but no
+    // _000.vpk exists. read_vpk's default page can miss it; the integrity sweep cannot.
+    const bad = join(process.cwd(), "test", "fixtures", "hmcp_missing_archive.vpk");
+    const r = (await checkVpkIntegrityTool.handler({ path: bad }, ctx)) as {
+      overall: string;
+      entryCount: number;
+      crcChecked: number;
+      unreadable: Array<{ path: string; why: string }>;
+      crcMismatches: string[];
+    };
+    expect(r.overall).toBe("fail");
+    expect(r.entryCount).toBe(3);
+    expect(r.crcChecked).toBe(2);
+    expect(r.unreadable).toHaveLength(1);
+    expect(r.unreadable[0]!.path).toBe("scripts/vscripts/vsjockey.nut");
+    expect(r.unreadable[0]!.why).toMatch(/archive 0/);
+    expect(r.crcMismatches).toEqual([]);
+  });
+
+  it("passes a VPK built from a staging tree", async () => {
+    const tree = new Map<string, Buffer>([
+      ["addoninfo.txt", Buffer.from('"addoninfo"\n{\n}\n')],
+      ["scripts/vscripts/lib.nut", Buffer.from('printl( "x" );\n')],
+    ]);
+    const written = writeVpk(tree);
+    const path = join(scratch, "integrity-ok.vpk");
+    writeFileSync(path, written.dir);
+    const r = (await checkVpkIntegrityTool.handler({ path }, ctx)) as {
+      overall: string;
+      entryCount: number;
+      crcMismatches: string[];
+      unreadable: unknown[];
+    };
+    expect(r.overall).toBe("pass");
+    expect(r.entryCount).toBe(2);
+    expect(r.crcMismatches).toEqual([]);
+    expect(r.unreadable).toEqual([]);
   });
 
   it("refuses to overwrite the staging tree it is packing", () => {

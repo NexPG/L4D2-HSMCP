@@ -1112,8 +1112,15 @@ def _vtf_resources(req: dict[str, Any]) -> dict[str, Any]:
     from srctools.vtf import ResourceID, VTF
 
     path = req["path"]
-    with open(path, "rb") as handle:
-        vtf = VTF.read(handle, header_only=True)
+    # A VTF can have a perfectly valid 80-byte header and an invalid resource table
+    # (a published particle texture has two sheet sequences numbered 3). Returning a
+    # structured readError lets check_vtf fail on it instead of reporting a false pass,
+    # and stops callers from receiving an uncaught ValueError.
+    try:
+        with open(path, "rb") as handle:
+            vtf = VTF.read(handle, header_only=True)
+    except Exception as exc:  # noqa: BLE001
+        return {"path": path, "read": False, "readError": f"{type(exc).__name__}: {exc}"}
 
     resources = []
     for rid, resource in vtf.resources.items():
@@ -1174,6 +1181,8 @@ def _vtf_resources(req: dict[str, Any]) -> dict[str, Any]:
         ]
 
     return {
+        "path": path,
+        "read": True,
         "resources": resources,
         "sheetInfo": sheets,
         "hotspotInfo": hotspots,

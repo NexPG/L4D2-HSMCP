@@ -100,6 +100,13 @@ function missingBraces(source: string): number {
   return Math.max(0, open - close);
 }
 
+/** Closing braces in excess of opening ones, at the end of a published file. */
+function extraBraces(source: string): number {
+  const open = (source.match(/\{/g) ?? []).length;
+  const close = (source.match(/\}/g) ?? []).length;
+  return Math.max(0, close - open);
+}
+
 export interface ParsedVmt {
   document: VmtDocument;
   /** The KeyValues nodes with source offsets, for a writer that splices values. */
@@ -142,14 +149,33 @@ export function parseVmtSource(source: string, path = "<text>"): ParsedVmt {
     nodes = parse(text);
   } catch (error) {
     const missing = missingBraces(text);
-    if (missing === 0) throw error;
-    text = `${text}${"\n}".repeat(missing)}`;
-    appendedBraces = missing;
-    nodes = parse(text);
-    warnings.push(
-      `${missing} closing brace${missing === 1 ? "" : "s"} were missing; the engine accepts ` +
-        `this and so does this reader, but a tool that edits the file will rewrite it closed`,
-    );
+    if (missing > 0) {
+      text = `${text}${"\n}".repeat(missing)}`;
+      appendedBraces = missing;
+      nodes = parse(text);
+      warnings.push(
+        `${missing} closing brace${missing === 1 ? "" : "s"} were missing; the engine accepts ` +
+          `this and so does this reader, but a tool that edits the file will rewrite it closed`,
+      );
+    } else {
+      // Published materials can carry one or two extra trailing `}`. Dropping them for
+      // reading is the mirror of appending missing ones; the finding stays visible so a
+      // writer never silently normalises the file.
+      const extra = extraBraces(text);
+      if (extra === 0) throw error;
+      // Remove only the excess braces, from the last one backwards; the shader's own
+      // closing brace must survive or the document has no block at all.
+      const closes = [...text.matchAll(/\}/g)].map((match) => match.index!);
+      for (let index = 0; index < extra; index += 1) {
+        const at = closes[closes.length - 1 - index]!;
+        text = `${text.slice(0, at)}${text.slice(at + 1)}`;
+      }
+      nodes = parse(text);
+      warnings.push(
+        `${extra} closing brace${extra === 1 ? "" : "s"} were in excess; ignored for reading. ` +
+          `Remove them before compiling or packing.`,
+      );
+    }
   }
 
   // The shader is the first node when it is an unnamed block: `"VertexLitGeneric" { ... }`

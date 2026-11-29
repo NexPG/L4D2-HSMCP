@@ -19,7 +19,7 @@ Four things are true of every row below, and worth saying once rather than in ea
   says which of these have been through a compiler, an engine, or an outside implementation.
   This one is about reach.
 
-Last checked against the tool list on 29/11/2026: **329 tools**.
+Last checked against the tool list on 29/11/2026: **330 tools**.
 
 ## The file itself
 
@@ -448,6 +448,7 @@ map and looking, or by not happening at all.
 | `run_vpk_pack` | nothing: Hammer has no addon packaging |
 | `run_vpk_build` | nothing: Hammer has no addon packaging, and this one needs neither the game nor its `vpk.exe` |
 | `read_vpk` | nothing: Hammer cannot open an addon archive |
+| `check_vpk_integrity` | nothing: Hammer has no archive-wide CRC / missing-archive check |
 | `run_vpk_extract` | nothing |
 | `read_workshop_account` | nothing: Hammer has no Workshop account, item count or Cloud quota view |
 | `read_workshop_items` | nothing: the editor cannot list or search the account's Workshop items |

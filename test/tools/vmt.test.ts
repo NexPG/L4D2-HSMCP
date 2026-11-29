@@ -429,6 +429,27 @@ describe("check_vmt patch resolution", () => {
     expect(r.overall).toBe("pass");
   });
 
+  it("reads a published material with an extra trailing brace and reports it", () => {
+    // Nine shipped VMTs have one or two excess `}`; parseVmt used to throw a KvSyntaxError,
+    // which hid the real finding behind an exception.
+    const root = materials("extra-brace");
+    const path = join(root, "concrete", "extra.vmt");
+    writeFileSync(
+      path,
+      '"VertexLitGeneric"\n{\n\t"$basetexture" "concrete/base"\n}\n}\n',
+      "utf8",
+    );
+    const read = readVmtTool.handler({ path }, ctx) as { shader: string; warnings: string[] };
+    expect(read.shader).toBe("VertexLitGeneric");
+    expect(read.warnings.join(" ")).toMatch(/in excess/);
+    const checked = checkVmtTool.handler({ path, materialsDirs: [root] }, ctx) as {
+      overall: string;
+      findings: Array<{ rule: string; message: string }>;
+    };
+    expect(checked.findings.map((finding) => finding.rule)).toContain("vmt-parse");
+    expect(checked.overall).toBe("warn");
+  });
+
   it("accepts a Water/Refract material whose input is not $basetexture", () => {
     // Regression from the Workshop study: 185 published materials use $normalmap or
     // $reflecttexture with no $basetexture and were reported as `vmt-basetexture` errors.

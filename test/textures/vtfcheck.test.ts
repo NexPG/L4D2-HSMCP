@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -81,5 +81,22 @@ describe("check_vtf", () => {
     const rules = result.findings.map((finding) => finding.rule);
     expect(rules).toContain("vtf-cubemap-not-square");
     expect(rules).toContain("vtf-animated-cubemap");
+  });
+
+  it("fails a texture whose header is valid but whose sheet resource table is corrupt", async () => {
+    // A 64 KiB prefix of a published particle VTF. srctools rejects it with
+    // "Duplicate sequence number 3!" while the 80-byte header alone looks fine.
+    const source = join(process.cwd(), "test", "fixtures", "hmcp_bad_sheet.vtf");
+    const path = join(scratch, "bad-sheet.vtf");
+    writeFileSync(path, readFileSync(source));
+    const result = (await checkVtfTool.handler({ path } as never, ctx)) as unknown as {
+      overall: string;
+      findings: Array<{ rule: string; message: string }>;
+    };
+    expect(result.overall).toBe("fail");
+    expect(result.findings.map((finding) => finding.rule)).toContain("vtf-resources-invalid");
+    expect(result.findings.find((finding) => finding.rule === "vtf-resources-invalid")?.message).toMatch(
+      /Duplicate sequence number/,
+    );
   });
 });

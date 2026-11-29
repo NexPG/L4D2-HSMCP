@@ -160,6 +160,7 @@ import { vtfGenTools } from "./textures/typescript/tools/vtfgen.js";
 import { vtfTools } from "./textures/typescript/tools/vtf.js";
 import { vtfCheckTools } from "./textures/typescript/tools/vtfcheck.js";
 import { vpkTools } from "./packages/typescript/tools/vpk.js";
+import { vpkIntegrityTools } from "./packages/typescript/tools/vpkintegrity.js";
 import { vpkVerifyTools } from "./packages/typescript/tools/vpkverify.js";
 import { vmtTools } from "./textures/typescript/tools/vmt.js";
 import { rectTools } from "./textures/typescript/tools/rect.js";
@@ -326,6 +327,7 @@ export const allTools: AnyToolDef[] = [
   ...vtfConvertTools,
   ...dmxTools,
   ...vpkTools,
+  ...vpkIntegrityTools,
   ...vpkVerifyTools,
   ...vmtTools,
   ...runtimeTools,

@@ -64,6 +64,7 @@ in the folder, and checks that a closecaption file is UTF-16LE.
 | `write_addon_scaffold` | addoninfo plus a `mapspawn_addon.nut` starter |
 | `install_addon` | copy a VPK or staging folder into `left4dead2/addons` |
 | `validate_addon` | the pre-pack check for addoninfo, scripts, manifests and caption encoding |
+| `check_vpk_integrity` | sweep a built or downloaded `.vpk` for CRC mismatches and entries whose numbered archive is missing; a bad archive can pass `read_vpk`'s first page |
 | `write_loading_screen` | a PNG loading poster or map thumbnail as VTF + UnlitGeneric VMT |
 | `check_vmt` / `check_sound` | a material or a WAV/soundscript before it is packed |
 

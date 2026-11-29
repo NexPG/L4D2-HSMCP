@@ -15,6 +15,9 @@ import { defineTool } from "../../../core/typescript/mcp/registry.js";
 import { gameBlock, gameFor } from "../../../core/typescript/games/resolve.js";
 import { GAME, GAME_BLOCK } from "../../../core/typescript/tools/paths.js";
 import { openGameVpk } from "../../../assets/typescript/game/vpkcontent.js";
+import { openVpk } from "../../../formats/typescript/formats/vpkio.js";
+import { readVpkEntry } from "../../../formats/typescript/formats/vpk.js";
+import { resolveInput } from "../../../core/typescript/tools/paths.js";
 
 const ICE_KEY = "SDhfi878";
 const MAX_STRINGS = 100;
@@ -43,11 +46,15 @@ export const readNucSourceTool = defineTool({
     "Squirrel bytecode (key SDhfi878), not text; this tool does not decompile it. It locates " +
     "the compiled file in the game VPK and the plaintext `.nut` Valve ships under " +
     "sdk_content, then reports that source path with its function names and string literals. " +
+    "An optional `vpk` searches an add-on VPK as well: a published `.nuc` can ship beside " +
+    "its own plaintext `.nut`, which the game install does not contain. " +
     "Use `read_text_file` on `sourcePath` for the full script. Read-only.",
   realm: "map",
   inputSchema: {
     /** Script name, with or without `.nuc`, or a path such as `scripts/vscripts/dash.nuc`. */
     name: z.string().min(1),
+    /** An add-on VPK to search for a plaintext .nut beside the compiled .nuc. */
+    vpk: z.string().optional(),
     game: GAME,
   },
   outputSchema: {
@@ -74,11 +81,17 @@ export const readNucSourceTool = defineTool({
       : `scripts/vscripts/${name}`;
 
     const vpk = openGameVpk(game.gameDir);
+    const addon = args.vpk ? openVpk(resolveInput(args.vpk, ctx.config)) : null;
+    const nucName = `${fileName}.nuc`.toLowerCase();
+    const addonNuc = addon?.archive.entries.find((entry) => entry.path.toLowerCase().endsWith(`/${nucName}`)) ?? null;
     const vpkPath = `${relative}.nuc`;
     const vpkEntry = vpk?.entry(vpkPath) ?? null;
     const looseNuc = join(game.gameDir, relative + ".nuc");
-    const nucPath = vpkEntry ? vpkPath : existsSync(looseNuc) ? looseNuc : null;
-    const nucBytes = vpkEntry?.length ?? (existsSync(looseNuc) ? statSync(looseNuc).size : 0);
+    const nucPath = vpkEntry ? vpkPath : addonNuc ? `${args.vpk}!/${addonNuc.path}` : existsSync(looseNuc) ? looseNuc : null;
+    const nucBytes =
+      vpkEntry?.length ??
+      addonNuc?.length ??
+      (existsSync(looseNuc) ? statSync(looseNuc).size : 0);
     if (nucPath === null) {
       return {
         game: gameBlock(game, from),
@@ -101,7 +114,27 @@ export const readNucSourceTool = defineTool({
       findSource(join(sdk, "mapsrc", "scripts", "vscripts"), wanted) ??
       findSource(join(game.gameDir, "scripts", "vscripts"), wanted);
 
-    const text = sourcePath === null ? "" : readFileSync(sourcePath, "utf8");
+    // A published add-on can ship the plaintext source next to the compiled script. Look
+    // in the same directory as the .nuc first, then anywhere else in that VPK.
+    const wantedNut = `${fileName}.nut`.toLowerCase();
+    const addonNut =
+      addon === null
+        ? null
+        : (addonNuc &&
+            addon.archive.entries.find(
+              (entry) =>
+                entry.path.toLowerCase().endsWith(`/${wantedNut}`) &&
+                dirname(entry.path.replace(/\\/g, "/")) === dirname(addonNuc.path.replace(/\\/g, "/")),
+            )) ??
+          addon.archive.entries.find((entry) => entry.path.toLowerCase().endsWith(`/${wantedNut}`)) ??
+          null;
+    const addonSourcePath = addonNut ? `${args.vpk}!/${addonNut.path}` : null;
+    const text =
+      sourcePath !== null
+        ? readFileSync(sourcePath, "utf8")
+        : addonNut
+          ? readVpkEntry(addon!.archive, addonNut, addon!.openArchive).toString("utf8")
+          : "";
     const functions = [
       ...new Set([...text.matchAll(/\bfunction\s+([A-Za-z_]\w*)\s*\(/g)].map((m) => m[1]!)),
     ];
@@ -113,15 +146,17 @@ export const readNucSourceTool = defineTool({
       name,
       nucPath,
       nucBytes,
-      sourcePath,
+      sourcePath: sourcePath ?? addonSourcePath,
       functions,
       strings: allStrings.slice(0, MAX_STRINGS),
       stringsTruncated: allStrings.length > MAX_STRINGS,
       iceKey: ICE_KEY,
       note:
-        sourcePath === null
-          ? `compiled script found; no plaintext .nut ships for ${fileName} in sdk_content`
-          : "functions and strings are read from the shipped plaintext source, not from ICE bytecode",
+        sourcePath !== null
+          ? "functions and strings are read from the shipped plaintext source, not from ICE bytecode"
+          : addonSourcePath !== null
+            ? "functions and strings are read from the plaintext .nut shipped beside the .nuc in the add-on VPK"
+            : `compiled script found; no plaintext .nut ships for ${fileName} in sdk_content or the given VPK`,
     };
   },
 });

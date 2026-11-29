@@ -10,7 +10,7 @@ the list it was given at connect time.
 ## Symptom
 
 - `Unknown tool 'l4d2-hsmcp.<name>'` for a tool named in `references/tools/index.md`.
-- The client shows 327 tools while `health` says 329, or a new field is absent from a reply.
+- The client shows fewer tools than `health` reports (for example 328 against 330), or a new field is absent from a reply.
 - A skill page describes a step whose tool is not callable.
 
 ## Cause

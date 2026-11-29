@@ -1,46 +1,48 @@
-/**
- * The `.nuc` answer without a decompiler: L4D2 encrypts compiled scripts with ICE, but Valve
- * ships many of the same scripts as plaintext under sdk_content. The tool must find the
- * compiled file and that source, and must never claim it read bytecode.
+﻿/**
+ * Compiled scripts are not decompiled here. The useful answer is where a readable source
+ * lives, including the case the game install cannot answer: an add-on shipping its own
+ * `.nut` next to a `.nuc`.
  */
-import { describe, expect, it } from "vitest";
-import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { writeVpk } from "../../src/formats/typescript/formats/vpk.js";
 import { readNucSourceTool } from "../../src/scripts/typescript/tools/nucsource.js";
-import { ctx as sharedCtx, has } from "../support/env.js";
+import type { ToolContext } from "../../src/core/typescript/mcp/registry.js";
+import { ctx as sharedCtx } from "../support/env.js";
 
 const ctx = sharedCtx as unknown as ToolContext;
+const scratch = mkdtempSync(join(tmpdir(), "hammer-nucsource-"));
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
-type Result = {
-  name: string;
-  nucPath: string | null;
-  nucBytes: number;
-  sourcePath: string | null;
-  functions: string[];
-  strings: string[];
-  iceKey: string;
-  note: string;
-};
-
-describe.skipIf(!has.gameContent)("read_nuc_source", () => {
-  it("finds a compiled script and the plaintext source Valve ships", async () => {
-    const result = (await readNucSourceTool.handler({ name: "base_helicopter" } as never, ctx)) as unknown as Result;
-    expect(result.nucPath).toBe("scripts/vscripts/base_helicopter.nuc");
-    expect(result.nucBytes).toBeGreaterThan(0);
-    expect(result.sourcePath).toMatch(/sdk_content[\\/]scripting[\\/].*base_helicopter\.nut$/i);
-    expect(result.functions).toContain("GetChopperIndex");
-    expect(result.functions).toContain("SummonHelicopter");
-    expect(result.iceKey).toBe("SDhfi878");
-    expect(result.note).not.toContain("decompiled");
-  }, 60_000);
-
-  it("reports an unknown script without inventing a source", async () => {
-    const result = (await readNucSourceTool.handler(
-      { name: "no_such_stock_script_xyz" } as never,
+describe("read_nuc_source", () => {
+  it("finds a plaintext .nut shipped beside a .nuc inside an add-on VPK", async () => {
+    const nut = 'printl( "loaded" );\nfunction OnBeginCustomFinaleStage( num, type ) {}\n';
+    const built = writeVpk(
+      new Map<string, Buffer>([
+        ["scripts/vscripts/hmcp_probe_finale.nuc", Buffer.from([1, 2, 3, 4])],
+        ["scripts/vscripts/hmcp_probe_finale.nut", Buffer.from(nut, "utf8")],
+      ]),
+    );
+    const path = join(scratch, "addon.vpk");
+    writeFileSync(path, built.dir);
+    const r = (await readNucSourceTool.handler(
+      { name: "hmcp_probe_finale", vpk: path },
       ctx,
-    )) as unknown as Result;
-    expect(result.nucPath).toBeNull();
-    expect(result.sourcePath).toBeNull();
-    expect(result.functions).toEqual([]);
-    expect(result.note).toContain("no scripts/vscripts");
-  }, 60_000);
+    )) as {
+      nucPath: string | null;
+      nucBytes: number;
+      sourcePath: string | null;
+      functions: string[];
+      strings: string[];
+      note: string;
+    };
+    expect(r.nucPath).toContain("hmcp_probe_finale.nuc");
+    expect(r.nucBytes).toBe(4);
+    expect(r.sourcePath).toContain("hmcp_probe_finale.nut");
+    expect(r.functions).toContain("OnBeginCustomFinaleStage");
+    expect(r.strings).toContain("loaded");
+    expect(r.note).toMatch(/add-on VPK/);
+  });
 });

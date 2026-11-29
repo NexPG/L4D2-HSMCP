@@ -1,6 +1,6 @@
 # VPK and pakfile
 
-5 tools: building, reading, extracting and verifying VPK archives, and editing a map's pakfile.
+6 tools: building, reading, extracting and verifying VPK archives, and editing a map's pakfile.
 
 Part of the [tool catalogue](README.md). Generated from the registry by `pnpm docs:tools`.
 
@@ -8,6 +8,7 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 
 | Tool | What it does |
 |---|---|
+| `check_vpk_integrity` | Reads every entry in a VPK and reports its integrity: entry count, CRC-32 mismatches, entries whose bytes cannot be read (for example a numbered _000.vpk that was never shipped), and entries that carry preload bytes in the directory tree. |
 | `read_vpk` | Lists what is inside a .vpk, and optionally verifies every CRC-32 against the bytes. |
 | `run_pakfile_extract` | Extracts files from a compiled map's embedded pakfile (lump 40, a plain ZIP) into a directory. |
 | `run_vpk_build` | Builds a version 1 .vpk from a staging directory with this server's own writer: no vpk.exe, no game install. |

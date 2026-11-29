@@ -1,6 +1,6 @@
 # Tool catalogue
 
-329 tools. This page groups them by the job you are doing; each tool's own description is the
+330 tools. This page groups them by the job you are doing; each tool's own description is the
 authority on its arguments. Every tool states its realm (`map` for files, `local` for a host
 binary) and whether it is guarded. Writing and local tools need `confirm: true` or an entry in
 `toolAllowlist`.
@@ -389,6 +389,7 @@ These answer "what exists in the running map", which a BSP or screenshot cannot.
 | `read_bsp_lump` | any BSP lump by name/index, LZMA-decoded |
 | `write_bsp_lump` | replace a lump, optionally compressed, verified by read-back |
 | `read_vpk` | list a `.vpk` (directory or numbered archive), optionally verifying every CRC |
+| `check_vpk_integrity` | sweep every VPK entry: CRC mismatches, missing numbered archives, preload entries |
 | `verify_vpk` | structural checks on a `.vpk`: tree, bounds, missing archives, CRC, version 2 MD5 sections and signature |
 | `run_vpk_extract` | extract a `.vpk` into a directory, refusing names that escape it |
 | `run_nav_generate` | launch the game and generate `.nav` + `<map>_nav.txt` for loose maps, with the add-on archives moved aside |
