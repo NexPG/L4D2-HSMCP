@@ -18,6 +18,13 @@ import { GameProfileOverride } from "./games/profile.js";
 import type { ResolvedGame } from "./games/profile.js";
 import { gameFor } from "./games/resolve.js";
 
+/**
+ * Repo-relative trees this server never writes into. `srcds/` is SteamCMD-managed, and
+ * `reference/` is a read-only corpus. Configurable so a project with a different managed tree
+ * can add it without patching the guard; the default stays in one place for tests and health.
+ */
+export const DEFAULT_FORBIDDEN_TREES = ["srcds", "reference"] as const;
+
 export const ConfigFile = z.object({
   /** Root of the repository this server treats as its working tree. */
   repoRoot: z.string().optional(),
@@ -45,6 +52,8 @@ export const ConfigFile = z.object({
   sidecarPython: z.string().optional(),
   /** Tools allowed without confirmation. Empty means the default policy. */
   toolAllowlist: z.array(z.string()).default([]),
+  /** Repo-relative trees no writer may touch. Defaults to `srcds/` and `reference/`. */
+  forbiddenTrees: z.array(z.string()).default([...DEFAULT_FORBIDDEN_TREES]),
   /**
    * The name written as `addonauthor` in addoninfo.txt and `Author` in a campaign mission.
    *

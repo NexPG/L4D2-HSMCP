@@ -1,5 +1,6 @@
 import { existsSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { DEFAULT_FORBIDDEN_TREES } from "../config.js";
 import type { Config } from "../config.js";
 
 /**
@@ -21,7 +22,7 @@ import type { Config } from "../config.js";
  * File edits now go through `./write.ts`, and a contract test calls each writer for real on
  * a map inside `srcds/` and requires it to refuse.
  */
-export const FORBIDDEN_TREES = ["srcds", "reference"] as const;
+export const FORBIDDEN_TREES = DEFAULT_FORBIDDEN_TREES;
 
 export class WriteRefused extends Error {
   constructor(
@@ -74,7 +75,7 @@ export function assertWritable(path: string, config: Config): string {
   const target = realResolve(path);
   const root = realResolve(config.repoRoot);
 
-  for (const tree of FORBIDDEN_TREES) {
+  for (const tree of config.forbiddenTrees ?? FORBIDDEN_TREES) {
     if (isUnder(target, resolve(root, tree))) throw new WriteRefused(target, tree);
   }
   return target;

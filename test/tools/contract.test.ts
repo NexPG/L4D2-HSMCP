@@ -72,6 +72,15 @@ describe("write guard", () => {
     }
   });
 
+  it("honours a project's configured forbidden trees", () => {
+    const custom = { ...CONFIG, forbiddenTrees: ["server-config"] };
+    expect(() => assertWritable(join(REPO, "server-config", "x.lmp"), custom)).toThrow(
+      WriteRefused,
+    );
+    // Configured trees replace the defaults; srcds is writable for this project's policy.
+    expect(assertWritable(join(REPO, "srcds", "x.lmp"), custom)).toContain(join("srcds", "x.lmp"));
+  });
+
   it("allows server-config/, the route sync-server-config.sh deploys from", () => {
     const out = assertWritable(join(REPO, "server-config", "maps", "x_l_0.lmp"), CONFIG);
     expect(out).toContain(join("server-config", "maps"));

@@ -12,5 +12,7 @@
   "externalToolsDir": "D:\\tools\\source",
 
   "addonAuthor": "Your name",
-  "toolAllowlist": []
+  "toolAllowlist": [],
+  "_forbiddenTrees": "Optional; repo-relative trees no writer may touch. Defaults to srcds and reference.",
+  "forbiddenTrees": ["srcds", "reference"]
 }
