@@ -48,9 +48,11 @@ campaign done is [`campaign-ready.md`](campaign-ready.md).
 - [ ] Terrain: grid -> displace -> sculpt -> sew -> paint; keep flat under doors/props.
       Owner: [`../references/mapping/terrain-water-boundaries.md`](../references/mapping/terrain-water-boundaries.md).
 - [ ] Water: `func_water_analog` + `water_lod_control`; boardwalk joined to nav. Same owner.
-- [ ] Detail: props, grass, trash, signs, lights; keep door approaches and nav clear.
-      Owners: [`../references/mapping/detail-and-vis.md`](../references/mapping/detail-and-vis.md)
-      and `world-dressing.md`.
+- [ ] Detail: props, grass, trash, signs, lights; keep door approaches and nav clear. Place
+      props with `write_prop` `facing`/`modelForward` and `floorZ` (no sunk or floating props).
+      Owners: [`../references/mapping/detail-and-vis.md`](../references/mapping/detail-and-vis.md),
+      `world-dressing.md` and
+      [`../references/mapping/model-facing.md`](../references/mapping/model-facing.md).
 - [ ] `read_static_props` / `read_model_info.hasPhysics`: a prop without `.phy` needs a clip
       brush; `spawnflags 2` is decoration only.
 - [ ] `read_static_props.solidity`: a solid prop is `solid 6`; an omitted key compiles to 0.

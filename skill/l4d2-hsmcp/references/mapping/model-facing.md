@@ -19,6 +19,10 @@ The written yaw is `facing - modelForwardYaw + yawOffset`, where `x+`/`y+`/`x-`/
 0/90/180/270. `modelYaw()` is the same function the tool uses, and it is unit-tested. Leave
 `facing` out to write `angles` literally; `yawOffset` is added in both modes.
 
+For vertical placement, pass `floorZ`: `write_prop` reads the model's `mins.z` and writes
+`origin.z = floorZ - mins.z`, so the prop rests on the floor instead of sinking into it or
+floating. `read_model_catalog` reports the same hull when choosing a prop before placement.
+
 ## The measured table
 
 Each row was measured by rendering the model in the engine's preview room with the camera on

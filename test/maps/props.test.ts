@@ -65,6 +65,19 @@ describe.skipIf(!has.gameContent)("write_prop model checks", () => {
     expect(r.clipBox).not.toBeNull();
   }, 60_000);
 
+  it("lifts the prop so its lowest bound rests on floorZ", async () => {
+    // gascan001a has mins.z ~= -10.719; the agent should not have to know or compute that.
+    const r = await writeProp("floor-lift", {
+      kind: "static",
+      model: "models/props_junk/gascan001a.mdl",
+      floorZ: 0,
+      collision: "none",
+    });
+    const [x, y, z] = r.keyvalues["origin"]!.split(" ").map(Number);
+    expect([x, y]).toEqual([0, 0]);
+    expect(z).toBeCloseTo(10.719, 2);
+  }, 60_000);
+
   it("writes solid 6 explicitly, because vbsp treats an absent solid as 0", async () => {
     // Measured on Santa Monica: 382 prop_static instances, every one solidity 0, because
     // the key was absent. The FGD says 6; vbsp does not apply it.

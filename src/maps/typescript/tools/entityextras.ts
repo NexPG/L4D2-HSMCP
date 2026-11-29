@@ -80,7 +80,9 @@ export const writePropTool = defineTool({
     "model with read_model_info: a prop_static without `$staticprop` will be deleted by vbsp, " +
     "and a model without a `.phy` will not collide; `collision: \"clip\"` adds a world clip " +
     "hull from the model bounds, and `collision: \"dynamic\"|\"physics\"` picks the class " +
-    "that carries its own VPhysics hull. Outputs are attached to the new entity. Guarded.",
+    "that carries its own VPhysics hull. `floorZ` lifts the prop so its lowest bound rests " +
+    "on that floor, from the model's own mins.z rather than a guessed origin. Outputs are " +
+    "attached to the new entity. Guarded.",
   realm: "map",
   guarded: true,
   meta: { "anthropic/requiresUserInteraction": true },
@@ -94,6 +96,13 @@ export const writePropTool = defineTool({
           "prop_static needs a model compiled with `$staticprop`.",
       ),
     origin: VEC3,
+    floorZ: z
+      .number()
+      .optional()
+      .describe(
+        "Rest the model's lowest point on this world Z. Overrides origin.z using the " +
+          "model's mins.z from read_model_info; the X/Y origin is unchanged.",
+      ),
     model: z.string().min(1),
     angles: VEC3.default([0, 0, 0]),
     facing: z
@@ -167,6 +176,7 @@ export const writePropTool = defineTool({
             : kind === "physics_override"
               ? "prop_physics_override"
               : "prop_physics";
+    const origin: [number, number, number] = args.origin as [number, number, number];
     const written = args.angles ?? [0, 0, 0];
     const yaw =
       args.facing !== undefined
@@ -175,7 +185,7 @@ export const writePropTool = defineTool({
     const angles: [number, number, number] = [written[0], yaw, written[2]];
     const keyvalues: Record<string, string> = {
       classname,
-      origin: vec(args.origin),
+      origin: vec(origin),
       angles: vec(angles),
       model: args.model,
       skin: String(args.skin ?? 0),
@@ -216,6 +226,18 @@ export const writePropTool = defineTool({
       }
     }
 
+    if (args.floorZ !== undefined) {
+      if (info?.mins) {
+        origin[2] = Number((args.floorZ - info.mins[2]!).toFixed(3));
+        keyvalues.origin = vec(origin);
+        if (!insideWorld(origin)) throw new Error(`the lifted prop origin leaves Source's world`);
+      } else {
+        warnings.push(
+          "floorZ was given but the model bounds could not be read; origin.z was left as given",
+        );
+      }
+    }
+
     // `solid` is the key vbsp actually reads. The FGD says the default is 6, but a static
     // prop with the key absent compiles to `solidity 0`: measured on this map, all 382
     // `prop_static` instances came out solidity 0 and every bench, car and cart was a ghost.
@@ -241,7 +263,7 @@ export const writePropTool = defineTool({
       args.collision !== "none" &&
       (args.collision === "clip" || (args.collision === "auto" && info.hasPhysics === false))
     ) {
-      const [x, y, z] = args.origin;
+      const [x, y, z] = origin;
       const [minX, minY, minZ] = info.mins as [number, number, number];
       const [maxX, maxY, maxZ] = info.maxs as [number, number, number];
       const yawRadians = (angles[1] * Math.PI) / 180;
