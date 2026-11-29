@@ -184,6 +184,37 @@ describe("validate_addon", () => {
     expect(result.overall).toBe("fail");
   });
 
+  it("fails a bundled nav mesh that does not match its shipped bsp", async () => {
+    // A published campaign shipped three stale navs with no compiler error. The staging
+    // check now reads the nav header and compares the recorded BSP size itself.
+    const dir = join(scratch, "check-nav");
+    mkdirSync(join(dir, "maps"), { recursive: true });
+    writeFileSync(
+      join(dir, "addoninfo.txt"),
+      '"addoninfo"\n{\n\t"addonTitle"\t"Nav"\n\t"addonSteamAppID"\t"550"\n}\n',
+    );
+    const nav = Buffer.alloc(16);
+    nav.writeUInt32LE(0xfeedface, 0);
+    nav.writeUInt32LE(16, 4);
+    nav.writeUInt32LE(14, 8);
+    // savedBspSize follows the magic, version and sub-version fields.
+    nav.writeUInt32LE(123, 12);
+    writeFileSync(join(dir, "maps", "chapter.nav"), nav);
+    writeFileSync(join(dir, "maps", "chapter.bsp"), Buffer.alloc(1000));
+    const result = (await validateAddonTool.handler({ dir } as never, ctx)) as unknown as {
+      findings: Array<{ rule: string; message: string }>;
+      counts: { error: number };
+    };
+    expect(result.findings.some((finding) => finding.rule === "nav-stale")).toBe(true);
+    expect(result.counts.error).toBeGreaterThan(0);
+
+    const unchecked = (await validateAddonTool.handler(
+      { dir, navFreshness: false } as never,
+      ctx,
+    )) as unknown as { findings: Array<{ rule: string }> };
+    expect(unchecked.findings.some((finding) => finding.rule === "nav-stale")).toBe(false);
+  });
+
   it("warns when the content flags do not match what the addon ships", async () => {
     const dir = join(scratch, "check-flags");
     for (const rel of ["models/props_test", "materials/models/props_test", "maps"]) {

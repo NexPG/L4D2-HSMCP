@@ -177,6 +177,11 @@ Use it before installing a fork next to an original, after a report of doubled e
 the Add-ons menu stays silent although two add-ons overlap. The menu only checks file paths; a
 class/global/settings collision is real but not red.
 
+The six C++ callbacks (`InterceptChat`, `AllowTakeDamage`, `AllowBash`,
+`UserConsoleCommand`, `BotQuery`, `CanPickupObject`) are a different surface from
+`OnGameEvent_*`; see [`engine-hooks.md`](engine-hooks.md) before writing damage, chat, bot or
+pickup logic. Net-prop changes are covered in [`netprops.md`](netprops.md).
+
 ## Event hooks need a loader
 
 `OnGameEvent_<name>(params)` is called only when the file containing it is loaded by a

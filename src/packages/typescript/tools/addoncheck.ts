@@ -12,6 +12,7 @@ import { checkNut } from "../../../scripts/typescript/vscript/check.js";
 import { resolveInput } from "../../../core/typescript/tools/paths.js";
 import { parse } from "../../../formats/typescript/kv/parse.js";
 import type { KvNode } from "../../../formats/typescript/kv/parse.js";
+import { readNav } from "../../../maps/typescript/tools/compile.js";
 
 const FINDING = z.object({
   severity: z.enum(["error", "warning", "info"]),
@@ -72,10 +73,17 @@ export const validateAddonTool = defineTool({
     "game; every `.nut` under scripts/vscripts is read as Squirrel; the three content " +
     "manifests reference files that exist in the folder or are stock; and a closecaption file " +
     "is UTF-16LE. Errors are the failures that hide an addon from the menu or stop a script; " +
-    "missing referenced files and script warnings are warnings. Reads only; does not pack.",
+    "missing referenced files and script warnings are warnings. A bundled .nav is also checked " +
+    "against its .bsp sibling by default: a published campaign can ship three stale meshes " +
+    "with no compiler error. Reads only; does not pack.",
   realm: "map",
   inputSchema: {
     dir: z.string().describe("Addon staging folder, absolute or relative to the repo root."),
+    /** Also check bundled .nav meshes against their .bsp siblings. */
+    navFreshness: z
+      .boolean()
+      .default(true)
+      .describe("Report a bundled .nav whose saved BSP size differs from the shipped .bsp."),
   },
   outputSchema: {
     dir: z.string(),
@@ -258,6 +266,35 @@ export const validateAddonTool = defineTool({
         });
       }
     }
+    if (args.navFreshness !== false) {
+      for (const file of files) {
+        if (!file.toLowerCase().endsWith(".nav")) continue;
+        const reported = readNav.handler({ path: file }, ctx) as {
+          verdict: string;
+          savedBspSize: number;
+          actualBspSize: number | null;
+        };
+        const name = relative(dir, file).replace(/\\/g, "/");
+        if (reported.verdict === "stale") {
+          findings.push({
+            severity: "error",
+            rule: "nav-stale",
+            message:
+              `${name} was saved against a ${reported.savedBspSize}-byte BSP but the shipped ` +
+              `map is ${reported.actualBspSize ?? "unknown"} bytes; the engine will ignore the mesh`,
+            file: name,
+          });
+        } else if (reported.verdict === "unknown") {
+          findings.push({
+            severity: "info",
+            rule: "nav-unverified",
+            message: `${name} has no .bsp beside it, so its freshness cannot be checked`,
+            file: name,
+          });
+        }
+      }
+    }
+
     const mapsPresent = relativeFiles.filter((file) => /^maps\/.+\.bsp$/.test(file));
     const missionPresent = relativeFiles.some((file) => /^missions\/.+\.txt$/.test(file));
     if (mapsPresent.length > 0 && !missionPresent) {

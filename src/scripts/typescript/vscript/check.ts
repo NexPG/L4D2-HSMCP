@@ -368,7 +368,10 @@ export function checkNut(source: string, path = "<script>"): NutReport {
         }
       }
       for (const key of Object.keys(directorOptions)) {
-        if (!OPTION_SPECS.has(key) && !/^A_CustomFinale(Value)?\d+$/.test(key)) {
+        if (
+          !OPTION_SPECS.has(key) &&
+          !/^A_CustomFinale(Value|Music)?\d+$/.test(key)
+        ) {
           diagnostics.push(
             diag(
               "info",

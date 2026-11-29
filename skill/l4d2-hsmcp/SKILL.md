@@ -107,6 +107,8 @@ again.
 | `commands` / `ent_fire` in a run do nothing | `cfg/listenserver.cfg` runs before the map's entities exist. Use `scriptsDir` with `EntFire(..., delay)` or `schedule` | `references/testing/harness.md` |
 | `NAV ERRORS - Map is unplayable!` | Nav is made from the final `.bsp`; regenerate after the last compile and pass it to `run_map_test` | `references/nav/generation.md` |
 | VScript `expression expected` at line 1 | Write `.nut` files without a BOM | `references/scripting/vscript.md` |
+| Chat cancellation, damage veto, bot or pickup rules written as `OnGameEvent_*` | The engine calls six named C++ hooks, not game events; register on the right table through a dispatcher | `references/scripting/engine-hooks.md` |
+| A `NetProps` write has no visible effect | Guard a null weapon/player, use the typed accessor and read back; an unknown prop name is a silent no-op | `references/scripting/netprops.md` |
 | Campaign vanished from the menu after a killed run | A run hid an addon as `*.vpk.off`. `check_game_state` restores it | `references/testing/game-environment-cleanup.md` |
 | HUD says `NAV ERRORS — Map is unplayable!` while the map plays | The chapter has a CHECKPOINT nav attribute but no checkpoint door/changelevel, or a finale map with no `trigger_finale`. Give it a real end and regenerate nav | `troubleshooting/nav-unplayable.md` |
 | A player is dropped to the main menu when a test starts | Never launch while `left4dead2.exe` runs. The tools refuse unless you pass `replaceRunningGame: true`; they stop only the pid they started | `references/testing/harness.md` |
@@ -210,6 +212,8 @@ invent a workflow from memory.
 | `references/nav/editing.md` | the console command set for repairing a generated mesh |
 | `references/scripting/vscript.md` | shipping a `.nut`, the event contract, `read_vscript_api` and `check_vscript_contract` |
 | `references/scripting/addons.md` | pure VScript addons: the three `*_addon.nut` scripts, library/plugin hosts, `ems` settings, event hooks, item control and probes |
+| `references/scripting/engine-hooks.md` | the six C++ → VScript callbacks, return conventions, multiplexers, load order and the hook snapshot |
+| `references/scripting/netprops.md` | changing live weapon/player/infected values with `NetProps` and proving the write took effect |
 | `references/scripting/game-events.md` | `info_game_event_proxy`'s FGD list vs the 338 VScript events, and how to read each |
 | `references/testing/console.md` | console commands, `-condebug`, nav and entity debugging |
 | `references/testing/harness.md` | ordered log markers, probe scripts, the Steam-logon limit, main-menu/Add-ons navigation, Workshop subscription and the console overlay |

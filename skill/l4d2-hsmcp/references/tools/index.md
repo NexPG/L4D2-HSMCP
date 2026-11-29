@@ -100,7 +100,7 @@ binary) and whether it is guarded. Writing and local tools need `confirm: true` 
 
 | Tool | Use |
 |---|---|
-| `validate_addon` | check addoninfo, every `.nut`, the three content manifests and closecaption encoding before packing |
+| `validate_addon` | check addoninfo, every `.nut`, the three manifests, closecaption encoding, and bundled `.nav` freshness against its `.bsp` before packing |
 | `check_addon_conflicts` | duplicate paths, plugin classes, globals and `ems/` settings across installed add-ons, with the providers and what to disable |
 | `write_content_manifest` | add or remove a `.pcf`, soundscript or soundscape in the manifest the engine reads |
 | `write_localization` | write or update a `lang`/`Tokens` file, keeping UTF-16LE for closecaption |

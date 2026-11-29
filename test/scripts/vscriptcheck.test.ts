@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { checkNut, stripNut } from "../../src/scripts/typescript/vscript/check.js";
+import { DIRECTOR_OPTIONS, NAMED_HOOKS } from "../../src/scripts/typescript/vscript/api.js";
 
 const FINALE = `printl( "[TEST] loaded" );
 PANIC <- 0
@@ -160,6 +161,30 @@ describe("checkNut", () => {
     const source = 'printl( "x" )\nfunction f()\n{\n\tt[idx] = f(@"\\\");\n}\n';
     expect(stripNut(source)).toContain(");");
     expect(checkNut(source).diagnostics.map((d) => d.rule)).not.toContain("nut-unbalanced");
+  });
+
+  it("knows the C++ hooks and the music Director keys published add-ons use", () => {
+    // These are real engine callbacks, not game events. Without them in the catalogue an
+    // agent is told to use OnGameEvent_* for chat/damage/bot logic and nothing fires.
+    for (const hook of [
+      "InterceptChat",
+      "AllowTakeDamage",
+      "AllowBash",
+      "UserConsoleCommand",
+      "BotQuery",
+      "CanPickupObject",
+      "ModeInterceptChat",
+      "MapAllowTakeDamage",
+    ]) {
+      expect(NAMED_HOOKS).toContain(hook);
+    }
+    for (const key of ["MusicDynamicMobSpawnSize", "MusicDynamicMobStopSize", "ZombieTankHealth"]) {
+      expect(DIRECTOR_OPTIONS.map((option) => option.key)).toContain(key);
+    }
+    const report = checkNut(
+      FINALE.replace("TankLimit = 1", 'A_CustomFinaleMusic1 = "Event.FinaleWave4"'),
+    );
+    expect(report.diagnostics.map((d) => d.rule)).not.toContain("director-unknown-key");
   });
 
   it("does not report `then` as Lua when it is a member name", () => {

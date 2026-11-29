@@ -44,6 +44,10 @@ export const DIRECTOR_OPTIONS: readonly VscriptOption[] = [
   { key: "ShouldAllowMobsWithTank", type: "boolean", note: "mobs may spawn alongside a tank" },
   { key: "ProhibitBosses", type: "boolean", note: "disable tanks and witches" },
   { key: "PreferredSpecialDirection", type: "string", note: "direction hint for special spawns" },
+  { key: "MusicDynamicMobSpawnSize", type: "number", note: "mob size that starts dynamic horde music" },
+  { key: "MusicDynamicMobStopSize", type: "number", note: "mob size that ends dynamic horde music" },
+  { key: "MusicDynamicMobScanStopSize", type: "number", note: "scan threshold for dynamic music" },
+  { key: "ZombieTankHealth", type: "number", note: "override for tank health" },
 ];
 
 /** Keys specific to `MutationOptions`; the Director reads them after `DirectorOptions`. */
@@ -69,6 +73,26 @@ export const NAMED_HOOKS: readonly string[] = [
   "OnTakeDamage",
   "OnPlayerTeam",
   "OnChooseTeam",
+  // C++ -> VScript callbacks. These are distinct from game events: C++ keeps one function
+  // per hook on the root/g_ModeScript/g_MapScript tables and libraries multiplex them.
+  "InterceptChat",
+  "AllowTakeDamage",
+  "AllowBash",
+  "UserConsoleCommand",
+  "BotQuery",
+  "CanPickupObject",
+  "ModeInterceptChat",
+  "MapInterceptChat",
+  "ModeAllowTakeDamage",
+  "MapAllowTakeDamage",
+  "ModeAllowBash",
+  "MapAllowBash",
+  "ModeUserConsoleCommand",
+  "MapUserConsoleCommand",
+  "ModeBotQuery",
+  "MapBotQuery",
+  "ModeCanPickupObject",
+  "MapCanPickupObject",
 ];
 
 export const OPTION_SPECS: ReadonlyMap<string, VscriptOption> = new Map(
