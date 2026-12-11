@@ -35,3 +35,8 @@ a design decision, so a survey does not invent them.
 
 The drawing set and the schema those drawings render are
 [`five-drawings.md`](five-drawings.md).
+
+To measure a chapter without writing a plan, use `read_map_anatomy`: it returns the hidden
+margin, height bands, rooms, vertical edges, headroom, the detail-brush layer, props, boundary
+and atmosphere in one read. The survey is for building from a map; the anatomy is for studying
+one.

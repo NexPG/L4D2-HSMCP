@@ -5,6 +5,15 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.347-alpha - 2026-12-11
+
+- **Anatomy in the product.** `read_map_anatomy` promotes the 55-chapter study instrument: world
+  box against the playable nav and its hidden margin, 64 u height bands, rooms split at height
+  steps, vertical edges, headroom by a ray sample, the `CONTENTS_DETAIL` brush layer vbsp strips
+  from the entity lump, props by family, boundary entities, fog/sun/sky, materials and vis. Point
+  it at an official chapter to learn from it or at our own to audit it.
+- Tool count: 340.
+
 ## 0.0.346-alpha - 2026-12-11
 
 - **The survey keeps the architecture.** `plan_from_map` split rooms only at nav door tags,

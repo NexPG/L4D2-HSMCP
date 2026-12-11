@@ -19,7 +19,7 @@ Four things are true of every row below, and worth saying once rather than in ea
   says which of these have been through a compiler, an engine, or an outside implementation.
   This one is about reach.
 
-Last checked against the tool list on 11/12/2026: **339 tools**.
+Last checked against the tool list on 11/12/2026: **340 tools**.
 
 ## The file itself
 
@@ -75,6 +75,7 @@ getting `ENOENT` on the first call.
 | Know which way a model faces and how big it is | `render_model_views`, `read_model_orientation` | A labelled five-view render with an axis cross plus hull/origin numbers, offline and instant; Hammer only shows a thumbnail in its own browser |
 | Entity-class audit | `read_entity_coverage` | The stock BSP inventory (219 classes in 60 maps) grouped by family, with a coverage status and unclassified list |
 | Plan from a finished map | `plan_from_map` | BSP entity lump + NAV mesh into a survey plan: the nav mesh path from start to safe room, checkpoints, item spawns, and the real walkable layout in the drawings |
+| Study a finished chapter | `read_map_anatomy` | Hidden margin, height bands, rooms, vertical edges, headroom by ray, the `CONTENTS_DETAIL` brush layer, props, boundary and atmosphere; the instrument the 55-chapter corpus used |
 | Plan drawings | `check_map_plan`, `render_map_plan` | Footprint/site plan, terrain, circulation, schedule and floor/section SVGs from one JSON; no CAD install |
 | Align to World | `align_faces` (`world`) | vbsp's own base-axis table |
 | Align to Face | `align_faces` (`face`) | Axes kept perpendicular by orthogonalisation, not by a cross product — vbsp's table is not consistently handed |

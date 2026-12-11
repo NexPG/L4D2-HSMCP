@@ -59,7 +59,7 @@ const AREAS: Area[] = [
     slug: "planning",
     title: "Map planning",
     covers: "the five pass-1 drawings: site, terrain, circulation, schedule and floor plans",
-    groups: { "Design drawings": ["mapplan", "planfrommap"] },
+    groups: { "Design drawings": ["mapplan", "planfrommap"], "Reference study": ["mapanatomy"] },
   },
   {
     slug: "bsp",
