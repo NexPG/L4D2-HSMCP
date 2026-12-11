@@ -67,6 +67,18 @@ const ISO = (ms: number | null): string | null => (ms === null ? null : new Date
 export function buildFreshness(distDir: string, srcDir: string): BuildFreshness {
   const built = newestMtime(distDir);
   const source = newestMtime(srcDir);
+  // `VERSION` was read when this process started. If package.json has moved on since, the
+  // running process is serving an older registry even when dist/ is newer than src/ -- the
+  // exact case where `stale: false` lied to a live session.
+  let onDisk = VERSION;
+  try {
+    onDisk =
+      (JSON.parse(readFileSync(join(packageRoot(), "package.json"), "utf8")) as { version?: string })
+        .version ?? VERSION;
+  } catch {
+    onDisk = VERSION;
+  }
+  const versionStale = onDisk !== VERSION;
 
   if (source === null) {
     return {
@@ -87,15 +99,18 @@ export function buildFreshness(distDir: string, srcDir: string): BuildFreshness 
     };
   }
 
-  const stale = built < source;
+  const stale = built < source || versionStale;
   return {
     builtAt: ISO(built),
     sourceAt: ISO(source),
     stale,
-    note: stale
-      ? "This build is older than the source beside it, so the server is serving an older " +
-        "set of tools than the repository has. Run `pnpm build` -- and then reconnect the " +
-        "MCP client, because a client holds the tool list it was given when it connected."
-      : "This build is at least as new as the source beside it.",
+    note: versionStale
+      ? `This process is serving ${VERSION} while package.json is ${onDisk}: it loaded an ` +
+        "older registry. Reconnect the MCP client (after `pnpm build` if the source also moved)."
+      : stale
+        ? "This build is older than the source beside it, so the server is serving an older " +
+          "set of tools than the repository has. Run `pnpm build` -- and then reconnect the " +
+          "MCP client, because a client holds the tool list it was given when it connected."
+        : "This build is at least as new as the source beside it.",
   };
 }

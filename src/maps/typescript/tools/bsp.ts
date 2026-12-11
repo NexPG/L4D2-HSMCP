@@ -201,7 +201,8 @@ const readNavDump = defineTool({
     "area's centre, its connections, and its attribute flags decoded — CHECKPOINT, " +
     "PLAYER_START, FINALE and the computed escape route. Answers whether the mesh is a " +
     "map the Director can run (a goal area plus a flow path) without loading the game. " +
-    "The dump is text; the .nav binary layout is not parsed here.",
+    "The dump is text; the .nav binary layout is not parsed here. Passing the binary `.nav` " +
+    "is the usual mistake: use read_nav_areas for that file.",
   realm: "map",
   inputSchema: {
     path: z.string().describe("Path to the <map>_nav.txt dump."),

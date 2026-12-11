@@ -5,6 +5,27 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.351-alpha - 2026-12-11
+
+- **HDR-only skies compile.** L4D2 ships HDR lightmaps and HDR-only sky faces; `run_compile`
+  ran `vrad -both`, demanded an LDR sky set that does not exist, and forced
+  `allowMissingSkyFaces: true` on every official sky. It now builds `-hdr` by default and checks
+  `hdrComplete` for an HDR build, `ldrComplete` only for an explicit LDR one. Regression test on
+  `sky_l4d_c1_1_hdr`.
+- **`health` sees a stale session.** It compared `dist/` mtime with `src/`, which is both fresh
+  after a build even when the running process loaded an older package. It now also compares the
+  running `VERSION` with `package.json` on disk and reports `stale: true` with the two numbers.
+- **A failed nav run says what is now unusable.** `run_nav_generate` adds a per-map warning when
+  generation did not complete (`timeout`/`exited`) or the written `.nav` is stale: do not gate,
+  test or pack that mesh.
+- **The live nav report is documented.** `troubleshooting/nav-trouble-report.md` maps
+  `Missing Battlefield`/`Finale`/`Checkpoint`, `Orphan`, `Floating/interpenetrating world` and
+  non-walkable connections to their fixes, and says not to delete world solids to silence them.
+  Routed from the mistakes table and the reference map.
+- `read_nav_dump` now says the binary `.nav` is the usual mistake and points at
+  `read_nav_areas`.
+- Tool count: 343.
+
 ## 0.0.350-alpha - 2026-12-11
 
 - **`No Steam logon` has a recovery, not just a limit.** A stale or half-logged-in client

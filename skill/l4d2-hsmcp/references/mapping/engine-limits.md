@@ -20,7 +20,8 @@ not plan more entities, models or brushes than pass 2 can compile.
   displacement surfaces **2048**, brush models **1024**.
 - Map entities **8192**; runtime edicts **2048**. A `prop_static` is cheap; a
   `prop_dynamic`, door, physics prop or NPC is an edict.
-- Lighting **16 MB per mode**; visibility **16 MB**. `hdr: true` needs both lightmap sets.
+- Lighting **16 MB per mode**; visibility **16 MB**. `hdr: true` builds the HDR set only
+  (`-hdr`), which is what L4D2 ships; an LDR build is a deliberate `hdr: false`.
 - Keep the BSP **under ~300 MB** and the VPK **under 2 GB**; the process is 32-bit.
 - Dynamic lights: keep **under 32** at once; projected textures **1-4**.
 - Map name **30 characters or fewer**; the nav header stores 32 bytes and signon fails at 31.

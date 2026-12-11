@@ -244,6 +244,8 @@ export const runNavGenerate = defineTool({
         stringtableDictionary: z.boolean(),
         /** The nav's saved BSP size equals the shipped BSP size. */
         fresh: z.boolean(),
+        /** Why a failed or stale result must not be used. Empty on success. */
+        warnings: z.array(z.string()),
         flowWarnings: z.array(z.string()),
         consoleTail: z.array(z.string()),
       }),
@@ -299,6 +301,7 @@ export const runNavGenerate = defineTool({
       areas: number | null;
       stringtableDictionary: boolean;
       fresh: boolean;
+      warnings: string[];
       flowWarnings: string[];
       consoleTail: string[];
     }> = [];
@@ -484,6 +487,17 @@ export const runNavGenerate = defineTool({
           }
         }
         const freshness = generated ? checkNavFreshness(outNav, outBsp) : null;
+        const warnings: string[] = [];
+        if (!generated) {
+          warnings.push(
+            `nav generation did not complete (${reason}); any existing .nav is absent or stale — ` +
+              "compile and regenerate before a gate, a load test or a VPK",
+          );
+        } else if (freshness?.verdict !== "fresh") {
+          warnings.push(
+            "the .nav was written but does not match this BSP; do not gate, test or pack it until regenerated",
+          );
+        }
 
         maps.push({
           map: name,
@@ -497,6 +511,7 @@ export const runNavGenerate = defineTool({
           areas,
           stringtableDictionary: generated ? hasStringtableDictionary(outBsp) : false,
           fresh: freshness?.verdict === "fresh",
+          warnings,
           flowWarnings: flowWarnings(log),
           consoleTail: log
             .split(/\r?\n/)

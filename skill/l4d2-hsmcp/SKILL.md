@@ -111,7 +111,8 @@ again.
 | A `NetProps` write has no visible effect | Guard a null weapon/player, use the typed accessor and read back; an unknown prop name is a silent no-op | `references/scripting/netprops.md` |
 | A prop faces the wrong way, or sinks/floats | Facing is not stored in a model: `read_model_orientation` for size and origin, `render_model_views` to see the front, then `write_prop facing/modelForward/floorZ` | `references/mapping/model-facing.md` |
 | Campaign vanished from the menu after a killed run | A run hid an addon as `*.vpk.off`. `check_game_state` restores it | `references/testing/game-environment-cleanup.md` |
-| HUD says `NAV ERRORS — Map is unplayable!` while the map plays | The chapter has a CHECKPOINT nav attribute but no checkpoint door/changelevel, or a finale map with no `trigger_finale`. Give it a real end and regenerate nav | `troubleshooting/nav-unplayable.md` |
+| HUD says `NAV ERRORS - Map is unplayable!` while the map plays | The chapter has a CHECKPOINT nav attribute but no checkpoint door/changelevel, or a finale map with no `trigger_finale`. Give it a real end and regenerate nav | `troubleshooting/nav-unplayable.md` |
+| The live nav report says `Missing Battlefield`, `Missing Finale`, `Orphan` or `Floating/interpenetrating world` | Read the category: add the BATTLEFIELD/FINALE/CHECKPOINT region, fix the walkable prop top or the drop rim — do not delete world solids to silence it | `troubleshooting/nav-trouble-report.md` |
 | A player is dropped to the main menu when a test starts | Never launch while `left4dead2.exe` runs. The tools refuse unless you pass `replaceRunningGame: true`; they stop only the pid they started | `references/testing/harness.md` |
 | `No Steam logon`, or a second client connects and is dropped | One client at a time: close every `left4dead2.exe`, restart the game client (then Steam), retry — sometimes more than once; `-multirun` is not a second login | `references/testing/multi-client.md` |
 | Nothing spawns, `no player`, bots idle | A fixture room has no flow. Use a playable chapter with player start, nav and Director | `troubleshooting/endless-loading.md` |
@@ -275,7 +276,8 @@ invent a workflow from memory.
 | `troubleshooting/mapping-edits.md` | a prefab, texture skew, clip, overlay or moved brush is not where it should be |
 | `troubleshooting/hlmv-screenshot.md` | HLMV shows an error, a black viewport, or the screenshot is blank |
 | `troubleshooting/endless-loading.md` | the loading bar never fills, or the same map restarts instead of loading |
-| `troubleshooting/nav-unplayable.md` | the HUD says `NAV ERRORS — Map is unplayable!` although the map loads |
+| `troubleshooting/nav-unplayable.md` | the HUD says `NAV ERRORS - Map is unplayable!` although the map loads |
+| `troubleshooting/nav-trouble-report.md` | the live nav report's categories (`Missing Battlefield`/`Finale`, `Orphan`, `Floating`) and their fixes |
 | `troubleshooting/prop-deleted.md` | a prop is in the VMF but missing in game, or vbsp logs `Error! ... Deleted.` |
 | `troubleshooting/props-no-collision.md` | every prop is a ghost; the compiled `solidity` is 0 |
 | `troubleshooting/local-server-connection.md` | official servers work but a friend's local/listen server does not |

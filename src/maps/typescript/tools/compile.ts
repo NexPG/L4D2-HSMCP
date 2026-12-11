@@ -81,9 +81,9 @@ export const runCompile = defineTool({
       .boolean()
       .default(true)
       .describe(
-        "vrad -both: produce the HDR and the LDR lightmap set. On by default because L4D2 " +
-          "renders HDR by default, and an LDR-only map whose sky ships only HDR faces draws " +
-          "no sky at all. Pass false only for a deliberate LDR-only build.",
+        "vrad -hdr: build the HDR lightmap set, which is what L4D2 ships and renders. On by " +
+          "default. Pass false for a deliberate LDR-only build; a sky that ships HDR faces " +
+          "only needs the HDR build, and official maps are HDR-only.",
       ),
     allowMissingSkyFaces: z
       .boolean()
@@ -228,8 +228,7 @@ export const runCompile = defineTool({
       args.stages.includes("vrad") &&
       skybox.checked === true &&
       (skybox.found !== true ||
-        skybox.ldrComplete !== true ||
-        (args.hdr && skybox.hdrComplete !== true));
+        (args.hdr ? skybox.hdrComplete !== true : skybox.ldrComplete !== true));
     if (missingForMode && args.allowMissingSkyFaces !== true) {
       throw new Error(
         `skybox/${skyname} is not a usable L4D2 sky for this build. ` +
@@ -332,7 +331,7 @@ export const runCompile = defineTool({
         exe: compilerExe("vrad", chain),
         argv: [
           ...(args.fast ? ["-fast"] : []),
-          ...(args.hdr ? ["-both"] : []),
+          ...(args.hdr ? ["-hdr"] : []),
           "-game",
           game,
           target,

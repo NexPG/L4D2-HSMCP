@@ -492,3 +492,24 @@ describe("choosing the Tools++ toolchain", () => {
     ).rejects.toThrow(/"plusplus" toolchain is not installed/);
   });
 });
+
+describe.skipIf(!canCompile)("a stock HDR-only sky", () => {
+  it(
+    "compiles without allowMissingSkyFaces",
+    async () => {
+      const hdr = join(scratch, "hdr_only.vmf");
+      const source = readFileSync(join(FIXTURES, "hmcp_probe.vmf"), "utf8").replace(
+        'sky_l4d_c1_1"',
+        'sky_l4d_c1_1_hdr"',
+      );
+      writeFileSync(hdr, source);
+      const r = (await runCompile.handler(
+        { vmf: hdr, fast: true, hdr: true, stages: ["vbsp", "vrad"], toolchain: "plusplus", timeoutMinutes: 10, confirm: true },
+        ctx,
+      )) as unknown as { ok: boolean; stages: Array<{ stage: string; exitCode: number | null }> };
+      expect(r.stages.map((stage) => stage.exitCode)).toEqual([0, 0]);
+      expect(r.ok).toBe(true);
+    },
+    300_000,
+  );
+});
