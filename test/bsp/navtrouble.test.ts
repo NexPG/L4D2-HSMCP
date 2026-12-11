@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   offlineNavTrouble,
+  parseNavAnalysis,
   parseNavTrouble,
   parseSavedSelection,
   parseSelectedPositions,
+  reconcileNavAnalysis,
 } from "../../src/nav/typescript/bsp/navtrouble.js";
 import { parseNavDump } from "../../src/nav/typescript/bsp/navdump.js";
 
@@ -144,6 +146,58 @@ describe("parseNavTrouble", () => {
     const r = parseNavTrouble("Tiny nav area check found 0 areas");
     expect(r.checks[0]).toMatchObject({ name: "Tiny nav area", passed: true, areas: 0 });
     expect(r.verdict).toBe("pass");
+  });
+});
+
+describe("parseNavAnalysis", () => {
+  it("takes the last percentage the engine printed", () => {
+    const log = [
+      "Custom game-specific analysis... 0%",
+      "Custom game-specific analysis... 37%",
+      "Custom game-specific analysis... 100%",
+    ].join("\n");
+    expect(parseNavAnalysis(log)).toEqual({ percent: 100, incomplete: false });
+  });
+
+  it("calls a report issued at 0% incomplete", () => {
+    expect(parseNavAnalysis("Custom game-specific analysis... 0%")).toEqual({
+      percent: 0,
+      incomplete: true,
+    });
+  });
+
+  it("does not invent an analysis when the engine never printed one", () => {
+    expect(parseNavAnalysis("Unknown command \"nav_analyze\"")).toEqual({
+      percent: null,
+      incomplete: false,
+    });
+  });
+});
+
+describe("reconcileNavAnalysis", () => {
+  it("clears an all-orphan failure and downgrades it to a warning", () => {
+    const report = parseNavTrouble("Orphan check found 537 areas\nSelected 537 trouble areas");
+    const warning = reconcileNavAnalysis(report, { percent: 0, incomplete: true });
+    expect(warning?.rule).toBe("nav-analysis-incomplete");
+    expect(report.failures).toEqual([]);
+    expect(report.selectedAreas).toBeNull();
+    expect(report.verdict).toBe("warn");
+  });
+
+  it("keeps a real failure and still warns about the analysis", () => {
+    const report = parseNavTrouble(
+      "Orphan check found 537 areas\nMissing Finale check found 2 areas",
+    );
+    const warning = reconcileNavAnalysis(report, { percent: 0, incomplete: true });
+    expect(warning).not.toBeNull();
+    expect(report.failures.map((f) => f.name)).toEqual(["Orphan", "Missing Finale"]);
+    expect(report.verdict).toBe("fail");
+  });
+
+  it("changes nothing after a completed analysis", () => {
+    const report = parseNavTrouble("Orphan check passed");
+    expect(reconcileNavAnalysis(report, { percent: 100, incomplete: false })).toBeNull();
+    expect(report.verdict).toBe("pass");
   });
 });
 

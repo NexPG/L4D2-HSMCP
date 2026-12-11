@@ -807,6 +807,32 @@ describe("the authoring contract at approval", () => {
     expect(rules(model)).toContain("model-unnamed");
   });
 
+  it("accepts a door node sitting on the building's wall line", () => {
+    const candidate = plan();
+    const route = (candidate.routes as Array<Record<string, unknown>>)[0]!;
+    (route.nodes as Array<Record<string, unknown>>).push({
+      id: "n_wall_door",
+      label: "wall door",
+      x: 800,
+      y: 992,
+      z: 0,
+      floor: 1,
+      buildingId: "house_a",
+      space: "house",
+      district: "town",
+      kind: "door",
+      enclosure: "covered",
+      intensity: 2,
+      landmark: "",
+      gate: "none",
+      beat: "b2",
+    });
+    const findings = checkMapPlan("contract.json", MapPlanSchema.parse(candidate)).findings;
+    expect(
+      findings.filter((finding) => finding.rule === "node-outside-building" && finding.message.includes("n_wall_door")),
+    ).toEqual([]);
+  });
+
   it("does not apply authoring prescriptions to an imported survey", () => {
     const candidate = plan();
     candidate.origin = "imported";

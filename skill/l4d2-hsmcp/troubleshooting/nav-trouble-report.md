@@ -16,7 +16,17 @@ Then check the same names in `read_nav_dump` / `read_nav_areas`: the offline dum
 and attributes, the live report names regions. They are not interchangeable, and an offline
 `goal-present` does not clear a live `Missing Finale`.
 
-## Symptom → cause → check → fix
+## `Orphan check found N areas` when N is the whole mesh
+
+`nav_analyze` is asynchronous: the engine keeps computing reachability during the intro, and a
+report issued before it finishes has none. The orphan check then selects every area — on a
+537-area map it prints `Orphan check found 537 areas` and `Selected 537 trouble areas`. The tool
+returns `verdict: "warn"` with a `nav-analysis-incomplete` finding, clears the bogus selection and
+the gate accepts the warning; the other checks are real. The offline `read_nav_dump` is the
+orphan oracle for that build. Do not delete geometry to satisfy the count — it is the analysis
+that is missing, not a connection.
+
+**Symptom → cause → check → fix**
 
 **The gate says `Missing Battlefield` after you removed the region.** A crescendo needs a
 BATTLEFIELD area or the Director cannot place the horde. Check `read_nav_areas(attribute:

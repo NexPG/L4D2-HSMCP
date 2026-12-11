@@ -125,6 +125,15 @@ describe("checkFinale", () => {
     );
   });
 
+  it("warns when the arrival changelevel names this map instead of the previous one", () => {
+    const selfArrival = entity("info_changelevel", [
+      ["spawnflags", "2"],
+      ["map", "night_moscow_m2"],
+    ]);
+    const r = run({ entities: [TRIGGER, OUTTRO, selfArrival] });
+    expect(r.findings.map((f) => f.rule)).toContain("finale-arrival-self");
+  });
+
   it("fails a last chapter with no trigger at all", () => {
     const r = run({ entities: [OUTTRO] });
     expect(r.ok).toBe(false);

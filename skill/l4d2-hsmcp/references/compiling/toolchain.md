@@ -7,6 +7,11 @@ sealing, lint, entities.
 
 1. `check_vmf_rules` — the map's own `rules.json`, if it has one.
 2. `read_vmf_leak` — sealed or not, in seconds, without a compiler.
+
+A full-size outdoor chapter is about 42 million cells at the default 16 u step (a 9,000-by-
+7,000-unit site); the default budget is 64 million, so the first check runs. If a site is bigger,
+coarsen `step` and say in the verdict that the grid can miss a gap narrower than the cell — do
+not truncate the flood, which would call a hole "sealed".
 3. `read_vmf_lint` — against the installed `left4dead2.fgd`.
 4. `run_compile` — vbsp, vvis, vrad.
 
@@ -54,7 +59,11 @@ unplayable - nav and entities are separate checks.
 **Ship the nav-generated BSP, not the compile output.** `run_nav_generate` bakes the
 string-table dictionary into its own copy and returns it as `maps[0].bsp`; joining the compile
 BSP prints `String Table dictionary ... should be rebuilt` and fails signon at the main menu.
-`run_campaign_gate` uses the nav output as `shippingBsp`; do the same in any custom flow.
+`run_campaign_gate` uses the nav output as `shippingBsp`; do the same in any custom flow. The
+gate writes that pair under `src/nav/` (or its `navDir`), and its compile stage rewrites
+`src/<map>.bsp` in place, so a `.nav` beside the source tree is now **stale** even though the
+shipping pair is fresh. Stage and pack `src/nav/<map>.bsp` with `src/nav/<map>.nav`; a
+`read_nav` on the source-adjacent pair is expected to say `fresh: false` after a gate.
 
 The bake is finished only when the BSP **stops growing** after the dictionary marker appears.
 Killing on the marker alone produced a map with 45 of 89 strings, and the client failed signon

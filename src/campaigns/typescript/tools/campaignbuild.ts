@@ -358,6 +358,8 @@ export const writeSafeRoomTool = defineTool({
     "the engine resolves the checkpoint-door class near the landmark, so the name is advice. " +
     "Positions default to a 48-unit square around " +
     "the player start and are reported so they can be moved; pass them to place the team. " +
+    "On a first chapter the `info_player_start` belongs at the map's insertion point, which is " +
+    "not the safe room: pass the spawn origin, or move the start after this call. " +
     "The changelevel volume is `write_changelevel`, not this tool. Guarded.",
   realm: "map",
   guarded: true,

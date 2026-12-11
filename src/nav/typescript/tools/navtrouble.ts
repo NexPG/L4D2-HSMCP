@@ -13,9 +13,11 @@ import { z } from "zod";
 import { parseNavDump } from "../bsp/navdump.js";
 import {
   offlineNavTrouble,
+  parseNavAnalysis,
   parseNavTrouble,
   parseSavedSelection,
   parseSelectedPositions,
+  reconcileNavAnalysis,
 } from "../bsp/navtrouble.js";
 import { gameExecutable, guardRunningGame, launchGame, readLog, sleep, waitForLog } from "../../../scripts/typescript/game/launch.js";
 import {
@@ -203,6 +205,11 @@ export const navTroubleReport = defineTool({
       [
         "sv_cheats 1",
         "nav_edit 1",
+        // The trouble checks test reachability, so the mesh has to be analysed first. Without
+        // `nav_analyze` the engine has no reachability data and the orphan check selects the
+        // whole mesh (537 areas on a 537-area map); the checks then look catastrophic while
+        // the offline dump reports zero orphans.
+        "nav_analyze",
         `nav_trouble_report${check}`,
         // The command selects what it found. L4D2 has no `nav_dump_selected_set_positions`
         // (that is Source SDK 2013); it has `nav_save_selected`, which writes the selected
@@ -255,6 +262,11 @@ export const navTroubleReport = defineTool({
 
     const log = readLog(consoleLog);
     const report = parseNavTrouble(log);
+    // The engine's reachability analysis is asynchronous and runs during the intro. When it is
+    // still at 0%, the orphan check selects the whole mesh; that is a missing analysis, not a
+    // mesh of orphans. Do not turn it into a gate failure.
+    const analysis = parseNavAnalysis(log);
+    const analysisWarning = reconcileNavAnalysis(report, analysis);
 
     // `nav_save_selected` names its output itself. Rather than guess, take every .txt that
     // appeared or grew during the run; the selected-set parser ignores files that are not
@@ -286,7 +298,19 @@ export const navTroubleReport = defineTool({
       report.selectedPoints = parseSelectedPositions(readFileSync(xyzPath, "utf8"));
       rmSync(xyzPath, { force: true });
     }
-    const findings = report.failures.map((failure) => ({
+    if (analysis.incomplete) {
+      // The selection is the whole mesh, not a finding; returning it as coordinates would
+      // send a builder to fix every area.
+      selected = [];
+      report.selectedAreas = null;
+      report.selectedPoints = [];
+    }
+    const findings: Array<{
+      severity: "error" | "warning" | "info";
+      rule: string;
+      message: string;
+      count?: number;
+    }> = report.failures.map((failure) => ({
       severity: "error" as const,
       rule: `nav-engine-${failure.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
       message:
@@ -296,6 +320,7 @@ export const navTroubleReport = defineTool({
           : `; the engine did not write a selection file`),
       ...(failure.areas !== null ? { count: failure.areas } : {}),
     }));
+    if (analysisWarning) findings.unshift(analysisWarning);
 
     const note =
       reason === "matched"

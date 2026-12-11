@@ -438,6 +438,30 @@ function pointInPolygon(point: Vec2, polygon: Vec2[]): boolean {
   return inside;
 }
 
+/**
+ * Inside, or within `epsilon` units of an edge.
+ *
+ * A door node sits on the wall line by definition, and the even-odd test calls a point on the
+ * boundary outside about half the time. That is a false `node-outside-building` on the most
+ * ordinary placement in a plan, so the footprint test gives the edge a unit of tolerance.
+ */
+function pointInOrOnPolygon(point: Vec2, polygon: Vec2[], epsilon = 1): boolean {
+  if (pointInPolygon(point, polygon)) return true;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i]!;
+    const [xj, yj] = polygon[j]!;
+    const dx = xj - xi;
+    const dy = yj - yi;
+    const length = Math.hypot(dx, dy);
+    if (length === 0) continue;
+    const distance = Math.abs(dy * point[0] - dx * point[1] + xj * yi - yj * xi) / length;
+    const along =
+      ((point[0] - xi) * dx + (point[1] - yi) * dy) / (length * length);
+    if (distance <= epsilon && along >= 0 && along <= 1) return true;
+  }
+  return false;
+}
+
 function project(polygon: Vec2[], axis: Vec2): [number, number] {
   let min = Infinity;
   let max = -Infinity;
@@ -1100,7 +1124,7 @@ export function checkMapPlan(path: string, plan: MapPlan): PlanCheck {
           add("warning", "node-in-facade", `${node.id} is inside ${building.id}, which is not enterable`);
         }
         if (
-          !pointInPolygon(
+          !pointInOrOnPolygon(
             [node.x, node.y],
             corners(building.x, building.y, building.width, building.depth, building.rotation),
           )

@@ -5,6 +5,42 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.352-alpha - 2026-12-11
+
+The second cold run finished both chapters and exposed six product defects. This closes the ones
+that cost the run time.
+
+- **The live orphan check no longer declares a whole mesh orphan.** `nav_analyze` is
+  asynchronous: a report issued at `Custom game-specific analysis... 0%` has no reachability
+  data and selects every area (537 of 537). `nav_trouble_report` now reads the last analysis
+  percentage, returns `verdict: "warn"` with a `nav-analysis-incomplete` finding, clears the
+  bogus selection and coordinates, and leaves every other check intact. `run_campaign_gate`
+  accepts `warn`; the offline dump is the orphan oracle.
+- **A portal buried in a solid block is caught before vbsp.** `check_areaportals` passed a portal
+  whose rim was sealed but whose faces looked into world geometry; vbsp then stopped with
+  `areaportal brush doesn't touch two areas`. It now probes both faces and reports
+  `portal-not-in-opening`.
+- **The model renderer mounts the DLC archives.** `read_model_info` found
+  `models/props_misc/lamp-1.mdl` and `models/props_vehicles/semi_truck3.mdl` while
+  `render_model_views` returned size 0: the renderer opened only `left4dead2/pak01_dir.vpk`, and
+  their `.vvd`/`.vtx` live in `left4dead2_dlc*`. The content chain now opens the base archive and
+  every DLC directory in the engine's order. Regression test on both models.
+- **A door node on the wall line is inside the building.** The even-odd footprint test called a
+  point on the edge outside about half the time, a false `node-outside-building` on the most
+  ordinary door placement. The node test now allows one unit of edge tolerance.
+- **`read_vmf_leak` checks a full-size outdoor chapter by default.** The 4-million-cell budget
+  refused every 9,000-by-7,000-unit site at the default 16 u step (about 42 million cells). The
+  default is 64 million; the measured run took 13 s and returned `sealed: true`.
+- **The tools state their placement limits.** `write_building_shell.floors` is the total storey
+  count, not storeys above the ground. `write_safe_room` says a first chapter's player start is
+  the map's insertion point, not the safe room. `write_terrain_profile` says its shared solid
+  bottom cannot leave an `excavated` room open.
+- **`check_finale` warns when the arrival changelevel names its own map** (`finale-arrival-self`),
+  which a run wrote and which the contract checks did not see.
+- Documented the nav analysis state, the leak budget, the shipping pair under `src/nav/`, the
+  custom finale's disabled default, and the harness's inability to start a custom finale with
+  `ent_fire`/`EntFire`.
+
 ## 0.0.351-alpha - 2026-12-11
 
 - **HDR-only skies compile.** L4D2 ships HDR lightmaps and HDR-only sky faces; `run_compile`

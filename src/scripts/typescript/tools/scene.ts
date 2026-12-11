@@ -100,7 +100,16 @@ const commonInput = {
       "Cell size in units. 16 is the coarsest that resolves a 32-unit doorway. Halving it " +
         "multiplies the cell count by eight.",
     ),
-  maxCells: z.number().int().min(1000).max(64_000_000).default(4_000_000),
+  maxCells: z
+    .number()
+    .int()
+    .min(1000)
+    .max(64_000_000)
+    .default(64_000_000)
+    .describe(
+      "Cell budget. The default fits a full-size outdoor chapter at 16 units (a 9,000-by-" +
+        "7,000-unit site is about 42 million cells); a larger site needs a coarser step.",
+    ),
 };
 
 /**

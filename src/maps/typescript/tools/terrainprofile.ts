@@ -46,8 +46,10 @@ export const writeTerrainProfileTool = defineTool({
     "Imports a plan's terrain heightfield: a cols×rows grid of cells, each split into two " +
     "triangular prisms, sharing a flat bottom so the surface is exact at every corner and the " +
     "patch seals. Reports the steepest corner slope; above 45 degrees nav will not cross it. " +
-    "Use write_vmf_terrain when a smooth displaced patch with a slope/profile is the right " +
-    "shape; this is for an arbitrary grid from plan.json. Guarded.",
+    "The shared bottom is solid, so this cannot leave a basement open: a plan with " +
+    "`excavated: true` needs the room at grade and stacked above, or the hole cut as solids " +
+    "after this call. Use write_vmf_terrain when a smooth displaced patch with a " +
+    "slope/profile is the right shape; this is for an arbitrary grid from plan.json. Guarded.",
   realm: "map",
   guarded: true,
   meta: { "anthropic/requiresUserInteraction": true },

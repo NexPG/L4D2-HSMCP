@@ -46,11 +46,66 @@ export interface NavTroubleReport {
   selectedPoints: Array<[number, number, number]>;
   /** Lines worth keeping from the console, not the whole log. */
   rawLines: string[];
-  verdict: "pass" | "fail" | "unknown";
+  verdict: "pass" | "warn" | "fail" | "unknown";
 }
 
 const CHECK = /^\s*(.+?)\s+check\s+(passed|failed|found\s+(\d+)\s+areas?)\b/i;
 const SELECTED = /\bSelected\s+(\d+)\s+(?:trouble\s+)?areas?\b/i;
+const ANALYSIS = /Custom game-specific analysis\.\.\.\s*(\d+)%/gi;
+
+/** How far the engine's asynchronous nav analysis had got when the report ran. */
+export interface NavAnalysisState {
+  /** The last `Custom game-specific analysis... N%` in the log, or null when it never printed. */
+  percent: number | null;
+  /** The report ran before the analysis reached 100%, so it had no reachability data. */
+  incomplete: boolean;
+}
+
+/**
+ * Reads the analysis percentage the engine prints during the intro.
+ *
+ * `nav_analyze` is asynchronous: the config returns, the engine keeps analysing, and a
+ * `nav_trouble_report` issued in the same frame has no reachability data. The orphan check
+ * then selects the whole mesh -- `Orphan check found 537 areas` on a 537-area map -- while
+ * the offline dump finds none. A percentage below 100 is the evidence for that, and the last
+ * one in the log is the state at the moment the report ran.
+ */
+export function parseNavAnalysis(text: string): NavAnalysisState {
+  const matches = [...text.matchAll(ANALYSIS)];
+  const last = matches.at(-1);
+  const percent = last === undefined ? null : Number.parseInt(last[1]!, 10);
+  return { percent, incomplete: percent !== null && percent < 100 };
+}
+
+/**
+ * Drops the orphan failure a missing analysis invents, and returns the warning to report.
+ *
+ * Only an all-orphan failure set is explained by the missing analysis. A mesh with a real
+ * `Missing Finale` failure keeps it: that check does not need reachability, and hiding it
+ * would turn a bad build into a warning. Returns null when there is nothing to say.
+ */
+export function reconcileNavAnalysis(
+  report: NavTroubleReport,
+  analysis: NavAnalysisState,
+): NavTroubleFinding | null {
+  if (!analysis.incomplete) return null;
+  const warning: NavTroubleFinding = {
+    severity: "warning",
+    rule: "nav-analysis-incomplete",
+    message:
+      `the engine's custom nav analysis reached ${analysis.percent ?? 0}%; the orphan check ` +
+      "had no reachability data and selected the whole mesh. Use the offline dump for " +
+      "orphans; the other live checks are still valid.",
+  };
+  const onlyOrphans =
+    report.failures.length > 0 && report.failures.every((failure) => /^orphan$/i.test(failure.name));
+  if (!onlyOrphans) return warning;
+  report.failures = [];
+  report.selectedAreas = null;
+  report.selectedPoints = [];
+  report.verdict = report.checks.length === 0 ? "unknown" : "warn";
+  return warning;
+}
 
 /** Parses the engine's text, or returns `unknown` rather than inventing a pass. */
 export function parseNavTrouble(text: string): NavTroubleReport {

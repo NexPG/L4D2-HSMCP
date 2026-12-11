@@ -48,6 +48,10 @@ Two shapes, and they are not interchangeable:
 escape wiring are [`custom-finale.md`](custom-finale.md). A survivor **+use** on the trigger
 fires `FinaleStart`; the stages run; `FinaleEscapeStarted` enables the escape trigger; its
 `OnStartTouch` fires `FinaleEscapeFinished` and `RollStatsCrawl` on an `env_outtro_stats`.
+`write_finale_setup` writes a custom trigger with `StartDisabled 1`: wire `Enable` or
+`ForceFinaleStart` from a button or `logic_relay`, or the trigger's +use does nothing and
+`check_finale` warns `finale-start-disabled`. Pass `startDisabled: false` only when the +use is
+meant to be the first thing that happens.
 
 **Scriptless test (type 0).** A type 0 trigger on a FINALE area with an arrival
 `info_changelevel` starts and can spawn a horde, but it has no stage list and never reaches
@@ -69,6 +73,13 @@ harness**, not a template: a shipping campaign needs a type-2 custom finale with
 `<map>_finale.nut` stages (a `ScriptFile` key is optional).
 
 ## Confirming the win
+
+The harness cannot start a custom finale for you. A scheduled `ent_fire trigger_finale
+ForceFinaleStart` runs (the schedule fires, and `read_bsp_entities` shows the trigger with
+`StartDisabled 0`), and `EntFire` from a map-loaded VScript has been observed to do nothing as
+well; no stage line follows. Prove a custom finale with a campaign-menu run and a player **+use**
+on the trigger, and treat `check_finale_contract` as the offline gate. Do not spend more than one
+harness run trying to force it.
 
 The credits map loading is the victory marker. The reliable line in the test run was:
 

@@ -63,13 +63,41 @@ describe("the areaportal shape check", () => {
   it("reports the rim face with no world brush behind it", async () => {
     const path = await build("gap", false);
     const result = (await checkAreaportalsTool.handler({ path }, ctx as never)) as {
-      portalCount: number;
-      gapCount: number;
       portals: Array<{ sealed: boolean; gaps: unknown[] }>;
       findings: Array<{ rule: string }>;
     };
     expect(result.portals[0]!.sealed).toBe(false);
     expect(result.findings.map((finding) => finding.rule)).toContain("portal-gap");
     expect(result.portals[0]!.gaps.length).toBeGreaterThan(0);
+  });
+
+  it("reports a portal buried in a solid block, where the rim is sealed but no opening exists", async () => {
+    const path = join(root, "embedded.vmf");
+    await writeVmf.handler({ path, skyname: "sky_l4d_rural02_hdr", gridSpacing: 64, confirm: true }, ctx as never);
+    await writeVmfSolidTool.handler(
+      {
+        path,
+        solids: [{ shape: "box" as const, mins: [-256, -256, -64] as [number, number, number], maxs: [256, 256, 192] as [number, number, number] }],
+        material: "CONCRETE/CONCRETE01",
+        backup: true,
+        confirm: true,
+      },
+      ctx as never,
+    );
+    await writePortalTool.handler(
+      {
+        path,
+        classname: "func_areaportal",
+        mins: [-64, -4, 0] as [number, number, number],
+        maxs: [64, 4, 128] as [number, number, number],
+        backup: true,
+        confirm: true,
+      },
+      ctx as never,
+    );
+    const result = (await checkAreaportalsTool.handler({ path }, ctx as never)) as {
+      findings: Array<{ rule: string }>;
+    };
+    expect(result.findings.map((finding) => finding.rule)).toContain("portal-not-in-opening");
   });
 });

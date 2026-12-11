@@ -156,8 +156,10 @@ export const checkAreaportalsTool = defineTool({
     "Checks every func_areaportal and func_areaportalwindow in a .vmf before the compile: each " +
     "rim face is sampled 2 u outward, and that point must land inside a **world** brush. A " +
     "func_detail or func_wall edge does not seal, and vbsp's `Areaportal leak !` is the " +
-    "compile that stops. Also reports the portal thickness. The compile is still the oracle; " +
-    "this is the shape check that catches the gap while it is cheap to fix.",
+    "compile that stops. Both faces must also look into air: a portal buried in a solid block " +
+    "passes the rim test but is not in an opening, which is vbsp's `doesn't touch two areas`. " +
+    "Also reports the portal thickness. The compile is still the oracle; this is the shape " +
+    "check that catches the gap while it is cheap to fix.",
   realm: "map",
   inputSchema: { path: z.string().describe("Path to the .vmf, absolute or relative to the repo root.") },
   outputSchema: {
@@ -227,6 +229,35 @@ export const checkAreaportalsTool = defineTool({
           severity: "warning",
           rule: "portal-too-thick",
           message: `portal ${portal.index} is ${thickness.toFixed(1)} u thick; keep a portal thinner than the door it links`,
+        });
+      }
+      // A portal sealed into a solid block passes the rim test but is not in an opening:
+      // both faces must look into air. vbsp's "doesn't touch two areas" is the compile-side
+      // version of this check.
+      const centre: Vec3 =
+        portal.vertices.length > 0
+          ? [
+              portal.vertices.reduce((sum, point) => sum + point[0], 0) / portal.vertices.length,
+              portal.vertices.reduce((sum, point) => sum + point[1], 0) / portal.vertices.length,
+              portal.vertices.reduce((sum, point) => sum + point[2], 0) / portal.vertices.length,
+            ]
+          : [
+              (portal.mins[0] + portal.maxs[0]) / 2,
+              (portal.mins[1] + portal.maxs[1]) / 2,
+              (portal.mins[2] + portal.maxs[2]) / 2,
+            ];
+      const axis = first.plane!.normal;
+      const probe = thickness / 2 + 2;
+      const plus: Vec3 = [centre[0] + axis[0] * probe, centre[1] + axis[1] * probe, centre[2] + axis[2] * probe];
+      const minus: Vec3 = [centre[0] - axis[0] * probe, centre[1] - axis[1] * probe, centre[2] - axis[2] * probe];
+      const blocked = [plus, minus].filter((point) => world.some((solid) => insideSolid(solid, point)));
+      if (blocked.length > 0) {
+        findings.push({
+          severity: "error",
+          rule: "portal-not-in-opening",
+          message:
+            `portal ${portal.index} (${portal.owner}) has a face buried in world geometry; ` +
+            "it is not in an opening, and vbsp will stop with \"doesn't touch two areas\"",
         });
       }
       const gaps: Array<{ side: string; point: number[] }> = [];

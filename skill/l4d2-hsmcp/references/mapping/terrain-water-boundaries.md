@@ -40,6 +40,9 @@ at the skybox shell.
    `write_displacement` refuses that face and names the split length and the scale to use.
    Measured: a 2048x4608 floor at scale 16 failed (`128 > 126`); a 1024x2048 floor at scale 32
    compiled, generated 157 nav areas and loaded in game with no `NAV ERRORS`.
+   A plan's own height grid is `write_terrain_profile`: exact at every corner, sealed because
+   every cell shares a solid bottom. That bottom is why it cannot leave a basement open: an
+   `excavated` room must be cut out as solids after the terrain, or put at grade and stacked.
 3. **Shape it.** `slope` is one ramp per patch; `profile` is a control-point heightfield for
    a dune that has to rise and fall again. Both measure the **undisplaced world position**, so
    neighbouring cells meet at the same height and the patch is one surface, not a row of

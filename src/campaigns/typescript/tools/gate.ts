@@ -787,7 +787,10 @@ export const runCampaignGate = defineTool({
           checks: Array<{ name: string }>;
         };
         result.trouble = {
-          ok: trouble.verdict === "pass",
+          // `warn` is the incomplete-analysis case (the engine's async nav analysis reached
+          // 0% and called the whole mesh orphan); the other checks are still valid and the
+          // offline dump is the orphan oracle. It must not be a hard stop.
+          ok: trouble.verdict === "pass" || trouble.verdict === "warn",
           verdict: trouble.verdict,
           failures: trouble.failures.map((f) => ({ name: f.name, areas: f.areas })),
           selectedAreas: trouble.selectedAreas,

@@ -67,7 +67,7 @@ export const writeBuildingShellTool = defineTool({
     width: z.number().positive().describe("Outside width along X."),
     depth: z.number().positive().describe("Outside depth along Y."),
     baseZ: z.number().describe("Floor height of the ground storey."),
-    floors: z.number().int().min(1).max(32).describe("Number of storeys above the ground."),
+    floors: z.number().int().min(1).max(32).describe("Total number of storeys; the ground storey is 1."),
     floorHeight: z.number().min(96).default(256),
     wallThickness: z.number().positive().default(16),
     slabThickness: z.number().positive().default(16),

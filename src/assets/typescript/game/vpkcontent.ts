@@ -6,8 +6,8 @@
  * one entry's numbered chunk at its offset. It is deliberately a small reader, not a general
  * VPK mount.
  */
-import { closeSync, openSync, readFileSync, readSync } from "node:fs";
-import { join } from "node:path";
+import { closeSync, openSync, readFileSync, readdirSync, readSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { VPK_DIR_INDEX, readVpk, vpkArchivePath } from "../../../formats/typescript/formats/vpk.js";
 import type { VpkArchive, VpkEntry } from "../../../formats/typescript/formats/vpk.js";
 import { decodeVtf } from "../../../textures/typescript/formats/vtfdecode.js";
@@ -22,7 +22,24 @@ export interface GameVpk {
 }
 
 export function openGameVpk(gameDir: string): GameVpk | null {
-  return openVpkContent(join(gameDir, "pak01_dir.vpk"));
+  // The engine mounts the base game and every `left4dead2_dlc*` archive; a model's `.mdl`
+  // can be in one archive and its `.vvd`/`.vtx` in another, so reading only `pak01_dir.vpk`
+  // finds the header and reports "no geometry" for a model that is installed and drawable.
+  // A DLC archive overrides the base on the same path, so it comes first in the chain.
+  const root = dirname(gameDir);
+  const sources: Array<GameVpk | null> = [];
+  try {
+    const dlc = readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && /^left4dead2_dlc/i.test(entry.name))
+      .map((entry) => entry.name)
+      .sort()
+      .reverse();
+    for (const name of dlc) sources.push(openVpkContent(join(root, name, "pak01_dir.vpk")));
+  } catch {
+    // A base-only install is a normal install; the base archive is added below.
+  }
+  sources.push(openVpkContent(join(gameDir, "pak01_dir.vpk")));
+  return chainContent(sources);
 }
 
 /**
