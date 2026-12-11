@@ -56,15 +56,17 @@ const MAP = z.object({
     .string()
     .optional()
     .describe(
-      "Regex the map test waits for. Default `Loading: [0-9]`; for a finale test use the " +
-        "echo the map's `FinaleStart` output emits, with `commands` forcing the start.",
+      "Regex the map test waits for. Default `Loading: [0-9]`. Use the map's own final-stage " +
+        "line to prove the end state; the harness cannot start a custom finale for you.",
     ),
   commands: z
     .array(z.string())
     .default([])
     .describe(
-      "Console commands to run after the map loads. `ent_fire <trigger> ForceFinaleStart` " +
-        "turns the load test into a finale start test without a player walking there.",
+      "Console commands written to `listenserver.cfg`, which the engine runs before the map's " +
+        "entities exist: a command here cannot find or fire a map trigger. The gate's test stage " +
+        "is a load test. Starting a finale is a campaign-menu +use run (`references/campaign/" +
+        "finale.md`).",
     ),
   scriptsDir: z
     .string()
