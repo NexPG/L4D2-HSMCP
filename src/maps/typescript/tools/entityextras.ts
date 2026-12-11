@@ -21,9 +21,9 @@ const VEC3 = z.tuple([z.number(), z.number(), z.number()]);
 /**
  * Which local axis is the front of a model.
  *
- * The MDL does not store a forward axis. These are the four axes a Source model can use,
- * and the table in `references/mapping/model-facing.md` says which one each common family
- * uses, measured by looking at the model and at stock placements.
+ * The MDL does not store a forward axis. These are the four axes a Source model can use;
+ * which one a given model has is not a property of its family, so it is measured on the
+ * spot with `render_model_views` (see `references/mapping/model-facing.md`).
  */
 export type ModelForward = "x+" | "x-" | "y+" | "y-";
 
@@ -117,8 +117,9 @@ export const writePropTool = defineTool({
       .enum(["x+", "x-", "y+", "y-"])
       .default("x+")
       .describe(
-        "The model's local axis that is its front. See references/mapping/model-facing.md " +
-          "for the measured family table; a wrong axis is a 90/180-degree prop.",
+        "The model's local axis that is its front, as shown by render_model_views (there " +
+          "is no stored forward and no reliable family rule); a wrong axis is a " +
+          "90/180-degree prop.",
       ),
     yawOffset: z
       .number()

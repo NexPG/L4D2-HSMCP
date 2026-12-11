@@ -331,8 +331,9 @@ export const previewModelTool = defineTool({
       .default("front")
       .describe(
         "Which side of the model the camera looks at. `front` is the -X side looking +X, " +
-          "the same view the facing table is measured from; `back`/`left`/`right` show the " +
-          "other sides when one view is ambiguous.",
+          "the same convention `render_model_views` uses, so a statement made with one means " +
+          "the same with the other; `back`/`left`/`right` show the other sides when one view " +
+          "is ambiguous.",
       ),
     mapName: z.string().optional().describe("Override the generated preview map name."),
     waitMs: z

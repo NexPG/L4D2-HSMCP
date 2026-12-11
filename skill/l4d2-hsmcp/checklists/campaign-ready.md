@@ -17,9 +17,10 @@ an opinion. The per-map build order is
 - [ ] `read_vmf_leak` — `sealed: true` for every chapter.
 - [ ] `read_vmf_lint` — 0 findings against the installed `left4dead2.fgd`.
 - [ ] No entity exists only in the `.vmf` while the `.bsp` ships an older one.
-- [ ] Every prop family was **looked at** (`preview_model` or a play-test screenshot) and
-      placed with `write_prop` `facing`/`modelForward` from
-      `references/mapping/model-facing.md`. No model is placed sight-unseen.
+- [ ] Every prop family was **looked at** with `render_model_views` (or `preview_model` when
+      the question is "does the engine draw it") and placed with `write_prop`
+      `facing`/`modelForward`; the rules are in `references/mapping/model-facing.md`. No model
+      is placed sight-unseen, and no axis is taken from a family name.
 - [ ] `read_static_props.solidity`: solid props are `solid 6`; `nonSolidInstances` is 0
       except `spawnflags 2` decoration. An omitted `solid` key compiles to 0 even with `.phy`.
 

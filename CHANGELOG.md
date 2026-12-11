@@ -5,6 +5,19 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.342-alpha - 2026-12-11
+
+- **No stored model/axis table.** The skill no longer carries a list of models and their front
+  axes. A list is wrong the moment an add-on arrives, and a family rule is wrong for the next
+  model in the family, so `model-facing.md` states the rule instead: measure the exact `.mdl`
+  with `render_model_views`. The audit section now says to render one instance of a family and
+  apply that answer to the family, rather than consulting rows.
+- `write_prop`'s `modelForward` help, `preview_model view`, the coverage table, the tools index
+  and the campaign-ready checklist point at the measurement instead of a table. The camera
+  convention stays documented and tested, because that is what makes the pictures trustworthy:
+  the offline sheet and the engine preview room agree on `cara_95sedan` and `bench001`, and the
+  bench's backrest is at `-Y` by geometry (mean Y `-12.7` of the top vertex band).
+
 ## 0.0.341-alpha - 2026-12-11
 
 - **A model can be measured on the spot.** A compiled `.mdl` stores bounds, not a facing, so

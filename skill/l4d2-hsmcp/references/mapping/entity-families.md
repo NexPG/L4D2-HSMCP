@@ -219,10 +219,10 @@ colour; using it for "red car" picks whatever the model's skin 1 is.
 ### Face the model, do not guess a yaw
 
 The MDL has no forward axis. `write_prop` takes `facing` (the world yaw the front should point
-at), `modelForward` (`x+`/`x-`/`y+`/`y-`) and `yawOffset`; it writes the yaw. The measured
-table is `references/mapping/model-facing.md`: a sedan is `x+`, `bench001` is `y+`, a food
-cart and the rescue helicopter are `x-`, and `arcadegame01` is `x+`. Doors are not props: use
-`place_door`, because the leaf is on local Y and the origin is the hinge.
+at), `modelForward` (`x+`/`x-`/`y+`/`y-`) and `yawOffset`; it writes the yaw. Measure the axis
+with `render_model_views` first — there is no table to look it up in, and a family rule is wrong
+for the next model in that family. Doors are not props: use `place_door`, because the leaf is on
+local Y and the origin is the hinge.
 
 ## Cameras and view control
 

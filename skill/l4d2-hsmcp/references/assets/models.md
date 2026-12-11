@@ -44,8 +44,8 @@ Measured on the installed L4D2, 2026.
 | Doors | `models/props_doors/checkpoint_door_02.mdl`, `checkpoint_door_01.mdl`, `checkpoint_door_-02.mdl` | see [`../mapping/doors.md`](../mapping/doors.md) |
 | Vehicles | `models/props_vehicles/apc001.mdl` (closest stock BTR stand-in); `train003.mdl` | measure with `read_model_info` |
 
-The escalator's long axis is local **Y**; it tilts by **roll**, not pitch. That rule, with the
-campaign corrections, is in [`../mapping/model-facing.md`](../mapping/model-facing.md).
+The escalator's long axis is local **Y**; it tilts by **roll**, not pitch. That rule is in
+[`../mapping/model-facing.md`](../mapping/model-facing.md).
 
 ## Related
 

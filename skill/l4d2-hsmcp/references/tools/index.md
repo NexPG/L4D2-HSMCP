@@ -88,7 +88,7 @@ binary) and whether it is guarded. Writing and local tools need `confirm: true` 
 | `write_trigger` | a trigger as a brush volume: multiple, once, hurt, push, teleport, look, gravity |
 | `write_mover` | `func_movelinear`, `func_rotating` or `func_tracktrain` with the volume and origin |
 | `write_logic` | `logic_auto`, relay, timer, branch, compare, case, `math_counter`, `math_remap` with connections |
-| `write_prop` | `prop_static`/`prop_dynamic`/`prop_physics` (+ `_override`); `collision: auto/clip/dynamic/physics/none`, and `facing`/`modelForward`/`yawOffset` from the model-facing table |
+| `write_prop` | `prop_static`/`prop_dynamic`/`prop_physics` (+ `_override`); `collision: auto/clip/dynamic/physics/none`, and `facing`/`modelForward`/`yawOffset` with the axis measured by `render_model_views` |
 | `write_breakable` | `func_breakable`/`func_breakable_surf`/`func_physbox` with material, health, BreakableType and propdata |
 | `write_physics_constraint` | hinge, length, ballsocket, slide or ragdoll constraint between two names |
 | `write_ladder` | `func_ladder` brush and the `func_useableladder` AI point |
