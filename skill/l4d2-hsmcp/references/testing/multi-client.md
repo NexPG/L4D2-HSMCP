@@ -20,6 +20,23 @@ ways to get more than one client on one PC, and what each actually allows.
 One Steam account cannot authenticate two clients. `-insecure` disables VAC, not Steam
 identity.
 
+## Before you call it an auth failure
+
+`No Steam logon` is also what a stale or half-logged-in client produces, and the first fix is
+not a second account:
+
+1. **One client at a time.** Close every `left4dead2.exe` before the next test, `-multirun`
+   included. The first client holds the Steam session; the second is what makes the message
+   appear.
+2. **Restart the game client.** If it persists, restart Steam. Sometimes one restart is not
+   enough: the auth state is cached per process, so retry a second time before concluding the
+   session is unusable.
+3. Only then treat it as the account limit and move to the dedicated server or split-screen.
+
+The same rule applies to a run that just lost the connection: a new launch on top of the stale
+window reproduces the failure. `references/testing/harness.md` records how the harness closes
+the pid it started; a window started by hand is not tracked, so close it yourself.
+
 ## Split-screen
 
 The PC build has an unsupported split-screen mode. Community guides use:

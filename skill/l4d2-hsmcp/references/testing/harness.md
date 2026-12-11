@@ -263,6 +263,11 @@ clean up, the **next run closes that game** instead of launching a second one on
 that stale window is what keeps producing `No Steam logon`. Measured: a game started directly,
 recorded, then closed by the guard, zero processes left.
 
+`No Steam logon` is not always the account limit: a stale or half-logged-in client produces it
+too. Close every `left4dead2.exe`, restart the game client (then Steam), and retry — sometimes
+more than once. The recovery order and the one-client rule are in
+[`multi-client.md`](multi-client.md#before-you-call-it-an-auth-failure).
+
 ## Workshop add-ons are not mounted in a direct launch
 
 `via: "direct"` (the default) starts `left4dead2.exe` itself with `-insecure`; Steam is not the
@@ -282,10 +287,13 @@ still applies.
 A direct `left4dead2.exe` launch reaches `Disconnect: No Steam logon` after about a minute.
 `via: "steam"` launches through `steam.exe -applaunch 550` without `-insecure`, which is the
 normal-client path. On this machine a long bench run still ended at **157 s** with
-`Dropped <name> from server (No Steam logon)` / `Disconnect: No Steam logon`, and the account,
-not the launcher, is the limit. A finale that needs 90 seconds cannot be proved
-there; the harness reports the timeline up to the drop and the missing steps rather than a
-false pass. A machine with a logged-on Steam client removes the block without a tool change.
+`Dropped <name> from server (No Steam logon)` / `Disconnect: No Steam logon`, and the session,
+not the launcher, was the limit. A restart of the game client (then Steam) can restore it —
+sometimes only on the second attempt — and a machine with a logged-on Steam client removes the
+block without a tool change. Never work around it with a second client: close every
+`left4dead2.exe` first (see [`multi-client.md`](multi-client.md#before-you-call-it-an-auth-failure)).
+A finale that needs 90 seconds cannot be proved while the session is invalid; the harness
+reports the timeline up to the drop and the missing steps rather than a false pass.
 
 This is also the reason **special infected cannot be seen spawning naturally** on this
 machine: the limits are fine (`z_*_limit = 1`, `z_special_spawn_interval = 45`,

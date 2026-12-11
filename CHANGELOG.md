@@ -5,6 +5,16 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.350-alpha - 2026-12-11
+
+- **`No Steam logon` has a recovery, not just a limit.** A stale or half-logged-in client
+  produces the same message as the one-account limit. The skill now says: close every
+  `left4dead2.exe`, restart the game client (then Steam), and retry — sometimes more than once,
+  because the auth state is cached per process. Never run two clients at once; `-multirun` is not
+  a second Steam login. The rule lives in `references/testing/multi-client.md`, with the harness
+  and the mistakes table pointing at it.
+- Tool count: 343.
+
 ## 0.0.349-alpha - 2026-12-11
 
 - **The plan's heightfield imports.** `write_terrain_profile` writes `terrain.heights` as two
