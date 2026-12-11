@@ -7,9 +7,9 @@ with a line here.
 
 ## 0.0.343-alpha - 2026-12-11
 
-- **Inherited mojibake repaired.** Entries older than `0.0.100` carried `â€”` and `â†’` where a
-  dash or an arrow belonged, and two comments in `bsp/ambient.ts` carried the same artifact —
-  UTF-8 text that a PowerShell write had decoded as cp1252. Replaced with the characters they
+- **Inherited mojibake repaired.** Entries older than `0.0.100` carried the cp1252 reading of a
+  UTF-8 em dash, en dash, arrow and ellipsis (the familiar `a-hat + euro` sequences), and two
+  comments in `bsp/ambient.ts` carried the same artifact. Replaced with the characters they
   meant; no behaviour change.
 
 ## 0.0.342-alpha - 2026-12-11
