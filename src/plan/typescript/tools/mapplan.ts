@@ -89,6 +89,15 @@ const Building = z.object({
   excavated: z.boolean().default(false).describe("Base is below the terrain on purpose (subway, basement)."),
   roofZ: z.number().optional(),
   enterable: z.boolean().default(false),
+  source: z
+    .enum(["brush", "prefab", "model"])
+    .default("brush")
+    .describe(
+      "How the shell is made: brush geometry, a prefab (.vmf instance), or a model. A prefab " +
+        "or model must name what it is.",
+    ),
+  prefab: z.string().optional().describe("Prefab name from read_official_prefab, when source is prefab."),
+  model: z.string().optional().describe("Model path from read_game_content, when source is model."),
   role: z
     .enum(["route", "context", "landmark", "facade", "safe-room"])
     .default("context")
@@ -249,6 +258,38 @@ const District = z.object({
   landmark: z.string().default(""),
 });
 
+const Boundary = z.object({
+  device: z.enum([
+    "fog-doors",
+    "distance-skyline",
+    "ceiling-density",
+    "height-dark",
+    "water-vegetation",
+    "night-foliage",
+    "distance-landmarks",
+    "rooftop-occluders",
+  ]),
+  fogStart: z.number().optional(),
+  fogEnd: z.number().positive().optional(),
+  farz: z.number().positive().optional(),
+  skybox: z.boolean().default(true).describe("A 3D skybox camera is placed (read_bsp_anatomy shows the camera)."),
+  margin: z
+    .object({
+      west: z.number(),
+      south: z.number(),
+      east: z.number(),
+      north: z.number(),
+      down: z.number().default(0),
+      up: z.number().default(0),
+    })
+    .optional()
+    .describe("How far the world extends beyond the playable nav; the corpus median is 77% of the world box."),
+  areaportals: z.number().int().min(0).default(0),
+  occluders: z.number().int().min(0).default(0),
+  playerclip: z.number().int().min(0).default(0),
+  hurt: z.number().int().min(0).default(0),
+});
+
 const STAGES = [
   "brief",
   "skeleton",
@@ -290,6 +331,17 @@ const Plan = z.object({
       grid: z.number().positive().default(256),
       water: z.array(Rect).default([]),
       noBuild: z.array(Rect).default([]),
+      flat: z
+        .boolean()
+        .default(false)
+        .describe("The heightfield is deliberately flat (a rooftop, an apron). Requires flatReason."),
+      flatReason: z.string().default(""),
+      singleStorey: z
+        .boolean()
+        .default(false)
+        .describe("The chapter deliberately has no multi-storey enterable building. Requires a reason."),
+      singleStoreyReason: z.string().default(""),
+      boundary: Boundary.optional(),
     })
     .default({
       bounds: { x0: -4096, y0: -4096, x1: 4096, y1: 4096 },
@@ -297,6 +349,10 @@ const Plan = z.object({
       grid: 256,
       water: [],
       noBuild: [],
+      flat: false,
+      flatReason: "",
+      singleStorey: false,
+      singleStoreyReason: "",
     }),
   terrain: Terrain.default({
     cell: 256,
@@ -312,9 +368,15 @@ const Plan = z.object({
   finale: z
     .object({
       type: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(4)]),
+      kind: z
+        .enum(["holdout", "gauntlet"])
+        .optional()
+        .describe("holdout: defend an arena; gauntlet: the escape itself is the finale (Cold Stream)."),
       arena: z.string(),
       stages: z.array(z.string()).default([]),
       escape: z.string(),
+      vehicle: z.string().optional().describe("Rescue vehicle or escape goal, if the finale has one."),
+      throwables: z.number().int().min(0).optional().describe("Forced throwable stock for the finale."),
     })
     .optional(),
   budget: z.record(z.number()).default({}),
@@ -788,12 +850,68 @@ export function checkMapPlan(path: string, plan: MapPlan): PlanCheck {
   const flatSite = relief.length > 0 && relief.every((value) => value === relief[0]);
   const groundZs = plan.buildings.map((building) => building.baseZ);
   const spread = groundZs.length > 1 ? Math.max(...groundZs) - Math.min(...groundZs) : 0;
-  if (flatSite && spread > 128) {
-    add(
-      "warning",
-      "terrain-flat-relief",
-      `buildings stand on ${spread} u of height difference but the terrain is flat; give it a heightfield`,
+  // A flat heightfield is a design decision, not a default. The official corpus is flat only
+  // for a rooftop and an apron, and says so; a surveyed map may legitimately be flat.
+  if (flatSite) {
+    if (plan.site.flat && !plan.site.flatReason.trim()) {
+      add("error", "site-flat-unexplained", "site.flat is true but site.flatReason is empty");
+    } else if (!plan.site.flat && plan.origin !== "imported" && plan.stage === "approved") {
+      add(
+        "error",
+        "terrain-flat-unexplained",
+        "the heightfield is flat; give the terrain relief, or set site.flat: true with a reason " +
+          "(a rooftop or an apron is a real answer, a missing heightfield is not)",
+      );
+    } else if (!plan.site.flat && spread > 128) {
+      add(
+        "warning",
+        "terrain-flat-relief",
+        `buildings stand on ${spread} u of height difference but the terrain is flat; give it a heightfield`,
+      );
+    }
+  }
+
+  // The authoring contract at approval: architecture, boundary and the multi-storey decision
+  // are not optional. An imported survey is exempt: it records what a real map did, not what a
+  // design should do.
+  if (plan.origin !== "imported" && plan.stage === "approved") {
+    if (!plan.site.boundary) {
+      add(
+        "error",
+        "boundary-missing",
+        "plan the boundary: site.boundary names the dominant device, the fog, the skybox and " +
+          "the portal/clip/hurt counts; a chapter with no boundary plan has no edge",
+      );
+    }
+    const multi = plan.buildings.some(
+      (building) => building.enterable && Math.max(building.floors, building.floorsPlan.length) >= 2,
     );
+    if (!multi && !plan.site.singleStorey) {
+      add(
+        "error",
+        "no-multi-floor-enterable",
+        "no enterable building has two levels; give the route a real vertical interior, or set " +
+          "site.singleStorey: true with a reason",
+      );
+    }
+    if (plan.site.singleStorey && !plan.site.singleStoreyReason.trim()) {
+      add("error", "single-storey-unexplained", "site.singleStorey is true but the reason is empty");
+    }
+    for (const building of plan.buildings) {
+      if (building.source === "prefab" && !building.prefab?.trim()) {
+        add("error", "prefab-unnamed", `${building.id} says it is a prefab but names none`);
+      }
+      if (building.source === "model" && !building.model?.trim()) {
+        add("error", "model-unnamed", `${building.id} says it is a model but names none`);
+      }
+    }
+    if (plan.kind === "campaign" && plan.finale && !plan.finale.kind) {
+      add(
+        "warning",
+        "finale-kind-missing",
+        "the finale does not say holdout or gauntlet; the corpus has both and they build differently",
+      );
+    }
   }
 
   if (plan.stage === "flow" && plan.palette.motifs.length < 3) {    add("warning", "flow-few-motifs", "name at least three repeated motifs");
@@ -2290,8 +2408,10 @@ export const checkMapPlanTool = defineTool({
     "beats), the route skeleton (districts, named spaces, intensity, landmarks, gates, branch " +
     "anchors), the floor graph (rooms, doors with two sides, stairs with a target floor), " +
     "footprints inside the site, building overlaps, route width and " +
-    "route-through-building, entrances near the route and their terrain height, floors, palette " +
-    "and acceptance. The JSON is the contract; the drawings are its view. Read-only.",
+    "route-through-building, entrances near the route and their terrain height, floors, " +
+    "palette, acceptance, and at approval the boundary plan, a flat or single-storey decision " +
+    "with a reason, building sources and the finale contract. The JSON is the contract; the " +
+    "drawings are its view. Read-only.",
   realm: "local",
   inputSchema: { path: z.string().describe("Path to plan.json, absolute or repo-relative.") },
   outputSchema: {

@@ -57,6 +57,19 @@ The safe order:
 5. Only then add `func_areaportal` / `func_occluder`; they cost nothing if the hull is not
    already closed.
 
+### A portal must seal, and an occluder must not
+
+An areaportal only works if it fills its opening and every edge touches **solid world
+geometry**. `func_detail` and `func_wall` do not seal it; a gap produces `Areaportal leak !
+Brush ... does not touch two areas`, and the portal then culls nothing. Make the portal thinner
+than the door it links, so the door still draws, and split it at a water surface. Do not add one
+where the view is already cheap: each portal costs frame time, and too many on screen are slower
+than none. Occluders are the other tool: they hide models (not world brushes), do not split
+visleaves and can stand free, but they also cost a per-frame test — use them where a large
+simple blocker hides a prop-dense room. `mat_wireframe 1` and `r_visocclusion` are the proof.
+Sources: [Valve Developer Community: areaportal](https://developer.valvesoftware.com/wiki/areaportal),
+[VDU: Controlling visibility with areaportals and occluders](https://valvedev.info/guides/controlling-visibility-with-areaportals-and-occluders).
+
 ## Recipes
 
 ```text

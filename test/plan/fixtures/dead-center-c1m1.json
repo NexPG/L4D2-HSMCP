@@ -42,7 +42,22 @@
     "north": 0,
     "grid": 256,
     "water": [],
-    "noBuild": []
+    "noBuild": [],
+    "flat": false,
+    "flatReason": "",
+    "singleStorey": false,
+    "singleStoreyReason": "",
+    "boundary": {
+      "device": "fog-doors",
+      "fogStart": -1000,
+      "fogEnd": 500,
+      "farz": 2000,
+      "skybox": true,
+      "areaportals": 66,
+      "occluders": 0,
+      "playerclip": 195,
+      "hurt": 51
+    }
   },
   "terrain": {
     "cell": 1024,

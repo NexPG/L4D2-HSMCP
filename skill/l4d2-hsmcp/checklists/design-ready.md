@@ -64,6 +64,24 @@ starts only when every line is true. This is a design checklist, not a build che
 - [ ] Door and corridor sizes use the measured player hull, not a guess.
 - [ ] Boundaries and sightlines are designed, not left to the build pass ("some walls").
 
+## Boundary and architecture
+
+- [ ] `site.boundary` names the dominant device, the fog start/end/farz, whether a 3D skybox
+      exists, the world margin beyond the nav, and the areaportal/occluder/playerclip/hurt
+      counts. The corpus has one dominant device per chapter (fog+doors, distance+skyline,
+      ceiling+density, height+dark, water+vegetation, night+foliage, distance+landmarks,
+      rooftop+occluders).
+- [ ] The terrain has relief, or `site.flat: true` with a reason (a rooftop or an apron is a
+      real answer; a missing heightfield is not). 54 of 55 official chapters have relief.
+- [ ] At least one enterable building has two or more levels, or `site.singleStorey: true`
+      with a reason. The vertical route goes through it; a raised platform is not a floor.
+- [ ] Every building names its `source`: `brush`, `prefab` or `model`; a prefab or model names
+      the exact asset, queried with `read_official_prefab`/`read_game_content`.
+- [ ] The budget uses denominators, not raw counts: props per 1,000 u² of nav floor, lights per
+      1M u², vertical edges per 1M u². The corpus medians are reference points, not targets.
+- [ ] A campaign finale names `kind: "holdout" | "gauntlet"`, its vehicle and its forced
+      throwables; exactly one chapter carries it.
+
 ## Events, items and variability
 
 - [ ] Every beat has a trigger, the entity classes, the outputs/inputs, a duration and a

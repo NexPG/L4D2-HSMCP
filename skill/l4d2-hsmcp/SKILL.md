@@ -248,6 +248,7 @@ invent a workflow from memory.
 | `references/mapping/hammerpp.md` | the Hammer++ build, settings, Tools++ flags and the editor-only boundary |
 | `docs/reference/hammerpp-complete-reference.md` | the full Hammer++ feature inventory and feature → tool matrix |
 | `docs/reference/l4d2-complete-reference.md` | L4D2 mechanics, Director defaults, finale stages, infected/weapon stats, entities, console, limits |
+| `docs/reference/l4d2-official-anatomy.md` | the measured 55-chapter corpus: boundary archetypes, medians, densities, what a BSP cannot show |
 | `docs/reference/l4d2-campaign-authoring.md` | the ten-guide synthesis: map sequence, safe-room contract, boundaries, finale shape |
 | `references/mapping/hammer-tabs.md` | finding textures, models, skyboxes, particles and model sizes |
 | `references/mapping/hammer-coverage.md` | every Hammer++ feature, its tool, and what is still a gap |

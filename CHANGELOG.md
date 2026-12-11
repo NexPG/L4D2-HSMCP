@@ -5,6 +5,25 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.344-alpha - 2026-12-11
+
+- **The plan refuses a flat box.** `site.boundary` is required at approval: the dominant device,
+  fog start/end/farz, 3D skybox, the world margin beyond the nav, and the areaportal, occluder,
+  playerclip and hurt counts. A flat heightfield now needs `site.flat` and a reason, and a
+  chapter with no enterable building of two levels needs `site.singleStorey` and a reason.
+  Buildings name `source` (`brush`/`prefab`/`model`) and a prefab/model must name the asset.
+  The finale names `kind` (holdout or gauntlet), vehicle and throwables.
+- **The build workflow no longer says a box is enough.** `new-campaign.md` builds the shell from
+  the plan's architecture and boundary, with the corpus numbers as the bar: every official
+  chapter changes height, 54 of 55 have relief, and the median chapter hides 77% of its world
+  box.
+- **The measured corpus is a doc.** `docs/reference/l4d2-official-anatomy.md` records the
+  55-chapter medians, eight boundary archetypes, density-with-denominator budgets and what a
+  BSP cannot show.
+- **Web-verified engine rules.** An areaportal only seals when every edge touches solid world
+  geometry, and `func_detail` does not seal it; `func_instance` is unreliable in Source 2009, so
+  prefabs are the shipping path. Both are in the skill with their sources.
+
 ## 0.0.343-alpha - 2026-12-11
 
 - **Inherited mojibake repaired.** Entries older than `0.0.100` carried the cp1252 reading of a

@@ -77,12 +77,16 @@ VDC *Checkpoints* and *Nav Flow* (five-level flow, Director goal); the project's
 
 `plan/plan.json` (schema `MapPlanSchema` in `src/plan/typescript/mapplan.ts`) holds:
 
-- `site` — bounds, north, grid, water, no-build rectangles.
+- `site` — bounds, north, grid, water, no-build rectangles; `flat` + `flatReason` when the
+  heightfield is deliberately flat, `singleStorey` + reason when no enterable building has two
+  levels, and `boundary`: the dominant device, fog start/end/farz, 3D skybox, the world margin
+  beyond the nav, and the areaportal/occluder/playerclip/hurt counts.
 - `terrain` — a grid: cell size, origin, cols, rows, heights.
 - `buildings` — id, centre X/Y, width/depth, rotation, floors, floor height, base/roof Z,
-  enterable, **role** (`route`, `safe-room`, `context`, `facade`, `landmark`), entrances, and
-  per-floor rooms, doors and vertical connections. Every visible building/structure in the
-  playable area is listed, not only the route boxes.
+  enterable, **role** (`route`, `safe-room`, `context`, `facade`, `landmark`), **source**
+  (`brush`, `prefab`, `model` with `prefab`/`model` named), entrances, and per-floor rooms,
+  doors and vertical connections. Every visible building/structure in the playable area is
+  listed, not only the route boxes.
 - `stage` — `brief`, `skeleton`, `site`, `vertical`, `schedule`, `floors`, `flow`, `approved`;
   the authoring gate the JSON is at.
 - `experience`, `pillars` — the one-sentence promise and the three decision rules.
@@ -94,7 +98,10 @@ VDC *Checkpoints* and *Nav Flow* (five-level flow, Director goal); the project's
 - `areas` — gameplay/nav overlays: spawn, cover, holdout, crescendo, tank, witch, one-way,
   no-mob, checkpoint, safe-room, finale, battlefield, item-cluster.
 - `beats` — chapter, type, space, what changes, proof, intensity.
-- `finale`, `budget`, `palette`, `variability`, `acceptance` — the rest of the design.
+- `finale`, `budget`, `palette`, `variability`, `acceptance` — the rest of the design. The
+  finale names `kind` (`holdout` or `gauntlet`), its vehicle and forced throwables; the budget
+  uses denominators (props per 1,000 u², lights per 1M u², vertical edges per 1M u²), not raw
+  counts.
 
 The drawings are rendered from that file; a plan that exists only as a picture is not a
 handoff.

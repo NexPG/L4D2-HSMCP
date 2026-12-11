@@ -125,6 +125,19 @@ handoff.
 - **Every number is measured or marked as a target.** Player hull, door sizes, nav areas,
   item counts and compile budgets have sources; a first draft may say "target ~1,200 nav
   areas" and the build pass measures it.
+- **The boundary is a design line, not a build detail.** `site.boundary` names the dominant
+  device, the fog, the skybox, the world margin beyond the nav, and the portal/clip/hurt
+  counts. The official corpus has one dominant device per chapter and hides a median 77% of
+  the world box; a plan with no boundary has no edge. The measured corpus and the archetypes
+  are in [`docs/reference/l4d2-official-anatomy.md`](../../../docs/reference/l4d2-official-anatomy.md).
+- **Architecture has a source.** Every building says `brush`, `prefab` or `model`; a prefab or
+  model names the exact asset, queried in pass 1. A playable interior is usually brush; a
+  whole reusable building (swamp house) may be a prefab; a facade may be a model.
+- **Flat and single-storey are decisions.** `site.flat: true` and `site.singleStorey: true`
+  require a reason. The corpus has relief in 54 of 55 chapters and a height-changing route in
+  55 of 55; "the box is enough" is not a design.
+- **A campaign has one finale** with `kind: "holdout" | "gauntlet"`, a vehicle and forced
+  throwables; a plan that treats the finale as a bigger room cannot express Cold Stream.
 - **The design must survive a handoff.** A builder who has never seen the user's message must
   be able to build the route, rooms and events from this file alone. If a sentence needs the
   chat to make sense, it is not in the design yet.

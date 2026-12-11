@@ -29,6 +29,21 @@ function plan(): Record<string, unknown> {
       grid: 512,
       water: [],
       noBuild: [],
+      flat: false,
+      flatReason: "",
+      singleStorey: false,
+      singleStoreyReason: "",
+      boundary: {
+        device: "fog-doors",
+        fogStart: 1,
+        fogEnd: 2000,
+        farz: 2500,
+        skybox: true,
+        areaportals: 12,
+        occluders: 0,
+        playerclip: 20,
+        hurt: 2,
+      },
     },
     terrain: {
       cell: 1024,
@@ -732,5 +747,81 @@ describe("map plan drawings", () => {
     const parsed = MapPlanSchema.parse(JSON.parse(readFileSync(source, "utf8")));
     const check = checkMapPlan(source, parsed);
     expect(check.findings.map((finding) => `${finding.rule}: ${finding.message}`)).toEqual([]);
+  });
+});
+
+describe("the authoring contract at approval", () => {
+  const rules = (candidate: Record<string, unknown>): string[] =>
+    checkMapPlan("contract.json", MapPlanSchema.parse(candidate)).findings.map((finding) => finding.rule);
+
+  it("refuses an approved chapter with no boundary plan", () => {
+    const candidate = plan();
+    delete (candidate.site as Record<string, unknown>).boundary;
+    expect(rules(candidate)).toContain("boundary-missing");
+  });
+
+  it("refuses a flat heightfield with no stated reason", () => {
+    const candidate = plan();
+    const terrain = candidate.terrain as Record<string, unknown>;
+    terrain.heights = (terrain.heights as number[]).map(() => 0);
+    expect(rules(candidate)).toContain("terrain-flat-unexplained");
+
+    const declared = plan();
+    const declaredTerrain = declared.terrain as Record<string, unknown>;
+    declaredTerrain.heights = (declaredTerrain.heights as number[]).map(() => 0);
+    (declared.site as Record<string, unknown>).flat = true;
+    (declared.site as Record<string, unknown>).flatReason = "a rooftop is flat on purpose";
+    expect(rules(declared)).not.toContain("terrain-flat-unexplained");
+  });
+
+  it("refuses a chapter with no multi-storey enterable building unless it says why", () => {
+    const candidate = plan();
+    for (const building of candidate.buildings as Array<Record<string, unknown>>) {
+      if (!building.enterable) continue;
+      building.floors = 1;
+      const floors = building.floorsPlan as Array<Record<string, unknown>>;
+      building.floorsPlan = floors.slice(0, 1);
+    }
+    expect(rules(candidate)).toContain("no-multi-floor-enterable");
+
+    const declared = plan();
+    for (const building of declared.buildings as Array<Record<string, unknown>>) {
+      if (!building.enterable) continue;
+      building.floors = 1;
+      const floors = building.floorsPlan as Array<Record<string, unknown>>;
+      building.floorsPlan = floors.slice(0, 1);
+    }
+    (declared.site as Record<string, unknown>).singleStorey = true;
+    (declared.site as Record<string, unknown>).singleStoreyReason = "a single-storey lid";
+    expect(rules(declared)).not.toContain("no-multi-floor-enterable");
+  });
+
+  it("refuses a prefab or model building that names nothing", () => {
+    const candidate = plan();
+    const buildings = candidate.buildings as Array<Record<string, unknown>>;
+    buildings[0]!.source = "prefab";
+    expect(rules(candidate)).toContain("prefab-unnamed");
+
+    const model = plan();
+    (model.buildings as Array<Record<string, unknown>>)[0]!.source = "model";
+    expect(rules(model)).toContain("model-unnamed");
+  });
+
+  it("does not apply authoring prescriptions to an imported survey", () => {
+    const candidate = plan();
+    candidate.origin = "imported";
+    delete (candidate.site as Record<string, unknown>).boundary;
+    const terrain = candidate.terrain as Record<string, unknown>;
+    terrain.heights = (terrain.heights as number[]).map(() => 0);
+    for (const building of candidate.buildings as Array<Record<string, unknown>>) {
+      if (!building.enterable) continue;
+      building.floors = 1;
+      const floors = building.floorsPlan as Array<Record<string, unknown>>;
+      building.floorsPlan = floors.slice(0, 1);
+    }
+    const found = rules(candidate);
+    expect(found).not.toContain("boundary-missing");
+    expect(found).not.toContain("terrain-flat-unexplained");
+    expect(found).not.toContain("no-multi-floor-enterable");
   });
 });
