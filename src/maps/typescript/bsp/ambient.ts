@@ -10,7 +10,7 @@
  *
  * `LEAF_AMBIENT_INDEX` (52/51) has one 4-byte entry per leaf: `sampleCount` and
  * `firstSample`. The lighting lump has `sum(sampleCount)` records. In L4D2 those records are
- * **28 bytes** â€” six `ColorRGBExp32` faces plus `x, y, z, pad` â€” where the HL2 format is 388
+ * **28 bytes** — six `ColorRGBExp32` faces plus `x, y, z, pad` — where the HL2 format is 388
  * bytes (six 4Ã—4 faces). The stride is derived from the two lumps, so a map from either
  * family is read with the layout it actually has.
  *
