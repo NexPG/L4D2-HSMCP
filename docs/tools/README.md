@@ -1,6 +1,6 @@
 # Tools by area
 
-338 tools. One area is one logical job — VMF authoring, compilation, BSP analysis,
+339 tools. One area is one logical job — VMF authoring, compilation, BSP analysis,
 rendering, the runtime harness, and so on — not a source directory and not a bucket for
 several jobs. A new kind of tool gets a new row and a new page.
 
@@ -14,7 +14,7 @@ not this file.
 | Map audit and rules | reviewing a source map, map rules, missing assets and dependencies | 6 | [audit.md](audit.md) |
 | Map planning | the five pass-1 drawings: site, terrain, circulation, schedule and floor plans | 3 | [planning.md](planning.md) |
 | Compiled maps (BSP) | BSP lumps, entity lumps, pakfile, static props, map rename and compiled-map reports | 13 | [bsp.md](bsp.md) |
-| Rendering and measurement | offline views and plans, room/space measurement, visibility and sight lines | 20 | [rendering.md](rendering.md) |
+| Rendering and measurement | offline views and plans, room/space measurement, visibility and sight lines | 21 | [rendering.md](rendering.md) |
 | Navigation | nav areas, attributes, connections, hiding spots, encounters, path and sight queries | 17 | [nav.md](nav.md) |
 | Models | compiled MDL/VVD/VTX/PHY, decompiling and compiling, QC/SMD, collision, animation, LODs and effects | 32 | [models.md](models.md) |
 | Textures (VTF) | reading, writing, converting and extracting VTF textures | 9 | [textures.md](textures.md) |
@@ -40,7 +40,7 @@ not this file.
 | Configuration and health | toolchain health and the stored add-on author | 4 | [configuration.md](configuration.md) |
 | Game discovery | how Left 4 Dead 2 was found on this machine | 1 | [games.md](games.md) |
 | File and text primitives | path resolution and raw UTF-8 text files | 2 | [text.md](text.md) |
-| **Total** | | **338** | |
+| **Total** | | **339** | |
 
 Each area page has logical tables inside it (for example, “Geometry”, “Faces, lighting,
 overlays and terrain” and “Instances and prefabs” inside VMF authoring).

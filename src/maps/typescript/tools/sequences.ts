@@ -432,7 +432,12 @@ export const runCompileSequenceTool = defineTool({
     }
 
     const vmfText = readFileSync(vmf, "utf8");
-    const hasInstances = /"classname"\s+"func_instance"/i.test(vmfText);
+    if (/"classname"\s+"func_instance"/i.test(vmfText)) {
+      throw new Error(
+        `${vmf} still contains a func_instance, and this runner executes the editor's sequence ` +
+          "verbatim. Use run_compile, which expands instances before vbsp.",
+      );
+    }
     const notes: string[] = [];
     if (chosen.note) notes.push(chosen.note);
 
@@ -484,13 +489,6 @@ export const runCompileSequenceTool = defineTool({
         plan.resolved.directory = compilerDir;
 
         if (stage !== null) {
-          if (stage === "vbsp" && hasInstances) {
-            errors.push(
-              "command " +
-                `${index + 1}: this map contains func_instance entities, which vbsp cannot ` +
-                "expand (it crashes). run_compile expands them first; use that for this map.",
-            );
-          }
           plan.stage = stage;
           plan.compiler = {
             stage,

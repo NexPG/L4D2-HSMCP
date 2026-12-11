@@ -18,9 +18,10 @@
  * saves any. Source's own advice is to use very few, and the reason is that each one is
  * tested against every prop.
  *
- * Neither can be checked offline for the thing that matters. Whether a portal seals is a
- * property of the room around it, and whether an occluder pays for itself is a property of
- * where players stand. What can be checked is the shape, and that is what these do.
+ * Neither is free, but the seal is no longer unchecked: `check_areaportals` samples every rim
+ * face of a portal against the world brushes and names the gap before vbsp runs. The compile's
+ * `Areaportal leak !` and pointfile remain the final oracle, and whether an occluder pays for
+ * itself is still a property of where players stand.
  */
 import { insertSolids } from "./build.js";
 import type { SolidSpec } from "./build.js";

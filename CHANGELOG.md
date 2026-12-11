@@ -5,6 +5,23 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.345-alpha - 2026-12-11
+
+- **The detail layer is measured, not assumed lost.** `readBrushes` decodes the BRUSHES lump and
+  counts `CONTENTS_DETAIL`. On `c1m1` that is 941 detail brushes, 701 of them the plain
+  SOLID|DETAIL value — exactly the 701 `func_detail` entities the VDC dissection lists. vbsp
+  removes the entity; the layer is still countable.
+- **An areaportal is checked before the compile.** `check_areaportals` samples every rim face
+  2 u outward and requires a **world** brush there; a `func_detail`/`func_wall` edge is a gap,
+  which is the compile that stops with `Areaportal leak !`. It also reports a portal thick
+  enough to be a wall.
+- **A live `func_instance` is expanded, not handed to vbsp.** L4D2 is Source 2009, where vbsp
+  cannot expand an instance. `run_compile` already collapsed them through the sidecar into a
+  temporary copy; the result reports `instances.collapsed` and the files. The editor-sequence
+  runner executes its commands verbatim, so it now refuses a live instance and names
+  `run_compile` instead of letting vbsp crash.
+- Tool count: 339.
+
 ## 0.0.344-alpha - 2026-12-11
 
 - **The plan refuses a flat box.** `site.boundary` is required at approval: the dominant device,
@@ -22,7 +39,7 @@ with a line here.
   BSP cannot show.
 - **Web-verified engine rules.** An areaportal only seals when every edge touches solid world
   geometry, and `func_detail` does not seal it; `func_instance` is unreliable in Source 2009, so
-  prefabs are the shipping path. Both are in the skill with their sources.
+  prefabs are the shipping path. Both are in the skill with their sources. Tool count: 338.
 
 ## 0.0.343-alpha - 2026-12-11
 

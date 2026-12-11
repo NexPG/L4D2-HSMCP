@@ -6,17 +6,17 @@ compiled maps. Two different things can be done with one:
 
 - **`insert_prefab`** pastes the geometry and entities once. The copy belongs to the map and
   changing the file later changes nothing.
-- **`write_instance`** leaves a live `func_instance` pointing at the file. vbsp (and
-  `collapse_instances`) expands it at compile time. The instance file must stay with the map
-  when the map ships.
+- **`write_instance`** leaves a live `func_instance` pointing at the file. In Hammer it is a
+  reuse handle; in L4D2 it must be expanded before the compile (see the caveat below). The
+  instance file must stay with the map when the map ships.
 - **`create_instance_from_selection`** is Hammer++'s reverse direction: selected brushes
   become the instance file and one `func_instance` stays behind.
 
-**In L4D2, prefer `insert_prefab` for shipping geometry.** L4D2 is Source 2009, and the Valve
-Developer Community documents that `func_instance` support is unreliable in that branch: vbsp
-can write the entity into the BSP unexpanded instead of replacing it. Use a live instance only
-as an editor convenience and run `collapse_instances` before the compile that ships; the built
-map must not contain a `func_instance`. ([VDC: func_instance](https://developer.valvesoftware.com/wiki/Func_instance))
+**In L4D2, prefer `insert_prefab` for shipping geometry.** L4D2 is Source 2009, and vbsp cannot
+expand a `func_instance`; the engine branch has no reliable instancing at compile time.
+`run_compile` expands it through the sidecar before vbsp and reports the count. The
+editor-sequence runner executes its commands verbatim, so it refuses a live instance and says to
+use `run_compile`. ([VDC: func_instance](https://developer.valvesoftware.com/wiki/Func_instance))
 
 ## Contents
 

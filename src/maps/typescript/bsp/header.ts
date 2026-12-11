@@ -21,6 +21,7 @@ export type LumpLayout = "standard" | "l4d2";
 export const LUMP_ENTITIES = 0;
 /** Brush models. Model 0 is the world, and its bounding box is the map's real extent. */
 export const LUMP_MODELS = 14;
+export const LUMP_BRUSHES = 18;
 /** The embedded ZIP: a map's custom assets. */
 export const LUMP_PAKFILE = 40;
 

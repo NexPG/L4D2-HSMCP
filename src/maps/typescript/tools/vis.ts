@@ -6,11 +6,14 @@
  * table and the bit vectors themselves. That is what Hammer++'s "visleaf" view and a mapper's
  * "why can the infected see me from there" question actually need.
  */
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
 import { defineTool } from "../../../core/typescript/mcp/registry.js";
 import { resolveInput } from "../../../core/typescript/tools/paths.js";
 import { BspFormatError, readAt, readHeader } from "../bsp/header.js";
 import { readVisleafStats } from "../bsp/visleaf.js";
+import { checkVmfSolids } from "../vmf/solid.js";
+import type { SolidCheck, Vec3 } from "../vmf/solid.js";
 
 const LUMP_VISIBILITY = 4;
 
@@ -129,4 +132,138 @@ export const readBspVisTool = defineTool({
   },
 });
 
-export const visTools = [readBspVisTool];
+const dot3 = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+const insideSolid = (solid: SolidCheck, point: Vec3): boolean => {
+  for (const side of solid.sides) {
+    if (!side.plane) continue;
+    if (dot3(side.plane.normal, point) - side.plane.dist > 0.5) return false;
+  }
+  return true;
+};
+
+const sideCentre = (side: SolidCheck["sides"][number]): Vec3 | null => {
+  const points = side.vertices.length >= 3 ? side.vertices : side.points;
+  if (!points || points.length === 0) return null;
+  const sum = points.reduce<Vec3>((acc, point) => [acc[0] + point[0], acc[1] + point[1], acc[2] + point[2]], [0, 0, 0]);
+  const n = points.length;
+  return [sum[0] / n, sum[1] / n, sum[2] / n];
+};
+
+export const checkAreaportalsTool = defineTool({
+  name: "check_areaportals",
+  description:
+    "Checks every func_areaportal and func_areaportalwindow in a .vmf before the compile: each " +
+    "rim face is sampled 2 u outward, and that point must land inside a **world** brush. A " +
+    "func_detail or func_wall edge does not seal, and vbsp's `Areaportal leak !` is the " +
+    "compile that stops. Also reports the portal thickness. The compile is still the oracle; " +
+    "this is the shape check that catches the gap while it is cheap to fix.",
+  realm: "map",
+  inputSchema: { path: z.string().describe("Path to the .vmf, absolute or relative to the repo root.") },
+  outputSchema: {
+    path: z.string(),
+    portalCount: z.number(),
+    sealedCount: z.number(),
+    gapCount: z.number(),
+    portals: z.array(
+      z.object({
+        index: z.number(),
+        owner: z.string(),
+        thickness: z.number().nullable(),
+        sealed: z.boolean(),
+        gaps: z.array(z.object({ side: z.string(), point: z.array(z.number()) })),
+      }),
+    ),
+    findings: z.array(
+      z.object({ severity: z.enum(["error", "warning", "info"]), rule: z.string(), message: z.string() }),
+    ),
+    note: z.string(),
+  },
+  handler: async (args, ctx) => {
+    const path = resolveInput(args.path, ctx.config);
+    if (!existsSync(path)) throw new Error(`${path} does not exist`);
+    const bytes = readFileSync(path);
+    if (bytes.subarray(0, 4).toString("latin1") === "VBSP") {
+      throw new Error(
+        `${path} is a compiled map (.bsp), not a .vmf; use read_bsp_entities/read_bsp_vis for the ` +
+          "compiled map, or check_areaportals on the source .vmf before the compile",
+      );
+    }
+    const report = checkVmfSolids(path, bytes.toString("utf8"));
+    const world = report.solids.filter((solid) => solid.owner === "world" && solid.valid);
+    const portals = report.solids.filter(
+      (solid) => solid.owner === "func_areaportal" || solid.owner === "func_areaportalwindow",
+    );
+    const findings: Array<{ severity: "error" | "warning" | "info"; rule: string; message: string }> = [];
+    if (portals.length > 0 && world.length === 0) {
+      findings.push({ severity: "error", rule: "no-world-solids", message: "there are portals but no world brushes to seal against" });
+    }
+    const results = [];
+    for (const portal of portals) {
+      const sides = portal.sides.filter((side) => side.plane && side.area > 0).sort((a, b) => b.area - a.area);
+      let first: (typeof sides)[number] | null = null;
+      let second: (typeof sides)[number] | null = null;
+      for (let i = 0; i < sides.length && !second; i += 1) {
+        for (let j = i + 1; j < sides.length; j += 1) {
+          if (dot3(sides[i]!.plane!.normal, sides[j]!.plane!.normal) < -0.9) {
+            first = sides[i]!;
+            second = sides[j]!;
+            break;
+          }
+        }
+      }
+      if (!first || !second) {
+        findings.push({
+          severity: "error",
+          rule: "portal-not-a-slab",
+          message: `portal ${portal.index} (${portal.owner}) has no pair of opposing faces; it is not a thin portal brush`,
+        });
+        results.push({ index: portal.index, owner: portal.owner, thickness: null, sealed: false, gaps: [] });
+        continue;
+      }
+      const thickness = Math.abs(first.plane!.dist + second.plane!.dist);
+      if (thickness > 16) {
+        findings.push({
+          severity: "warning",
+          rule: "portal-too-thick",
+          message: `portal ${portal.index} is ${thickness.toFixed(1)} u thick; keep a portal thinner than the door it links`,
+        });
+      }
+      const gaps: Array<{ side: string; point: number[] }> = [];
+      const rim = sides.filter((side) => side !== first && side !== second);
+      for (const side of rim) {
+        const centre = sideCentre(side);
+        if (!centre || !side.plane) continue;
+        const sample: Vec3 = [
+          centre[0] + side.plane.normal[0] * 2,
+          centre[1] + side.plane.normal[1] * 2,
+          centre[2] + side.plane.normal[2] * 2,
+        ];
+        if (!world.some((solid) => insideSolid(solid, sample))) {
+          gaps.push({ side: side.material || `side ${side.id ?? "?"}`, point: sample.map((n) => Number(n.toFixed(1))) });
+        }
+      }
+      if (gaps.length > 0) {
+        findings.push({
+          severity: "error",
+          rule: "portal-gap",
+          message: `portal ${portal.index} (${portal.owner}) does not touch solid world geometry on ${gaps.length} rim face(s); the compile stops with "Areaportal leak !"`,
+        });
+      }
+      results.push({ index: portal.index, owner: portal.owner, thickness: Number(thickness.toFixed(1)), sealed: gaps.length === 0, gaps });
+    }
+    return {
+      path,
+      portalCount: portals.length,
+      sealedCount: results.filter((result) => result.sealed).length,
+      gapCount: results.filter((result) => !result.sealed).length,
+      portals: results,
+      findings,
+      note:
+        "Each gap point is 2 u outside a rim face and inside no world brush. func_detail and " +
+        "func_wall do not seal; the compile's pointfile is still the final answer.",
+    };
+  },
+});
+
+export const visTools = [readBspVisTool, checkAreaportalsTool];

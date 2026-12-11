@@ -48,7 +48,9 @@ export const writeInstance = defineTool({
     "with an origin, angles and a fixup style. The file is resolved next to the target map " +
     "and read first, so a typo is an error instead of a silently empty instance; nested " +
     "instances are reported. Instances are how a mapper reuses a building or a set piece " +
-    "without copying its brushes into every map. Guarded.",
+    "without copying its brushes into every map. In L4D2 (Source 2009) vbsp cannot expand an " +
+    "instance: `run_compile` expands it through the sidecar before compiling and reports the " +
+    "count; the editor-sequence runner refuses one and says to use `run_compile`. Guarded.",
   realm: "map",
   guarded: true,
   inputSchema: {

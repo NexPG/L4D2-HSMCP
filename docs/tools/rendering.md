@@ -1,6 +1,6 @@
 # Rendering and measurement
 
-20 tools: offline views and plans, room/space measurement, visibility and sight lines.
+21 tools: offline views and plans, room/space measurement, visibility and sight lines.
 
 Part of the [tool catalogue](README.md). Generated from the registry by `pnpm docs:tools`.
 
@@ -18,6 +18,7 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 
 | Tool | What it does |
 |---|---|
+| `check_areaportals` | Checks every func_areaportal and func_areaportalwindow in a .vmf before the compile: each rim face is sampled 2 u outward, and that point must land inside a **world** brush. |
 | `measure_vmf_approach` | How much clear room a person has in front of the entities of a .vmf -- doors, buttons, vending machines, anything with an origin and a yaw. |
 | `measure_vmf_clearance` | How much room there actually is at a point in a .vmf: the free width across, the headroom, and what stops each measurement. |
 | `read_brush_volumes` | Footprint and volume of every brush entity in a compiled map, grouped by classname. |

@@ -67,6 +67,8 @@ where the view is already cheap: each portal costs frame time, and too many on s
 than none. Occluders are the other tool: they hide models (not world brushes), do not split
 visleaves and can stand free, but they also cost a per-frame test — use them where a large
 simple blocker hides a prop-dense room. `mat_wireframe 1` and `r_visocclusion` are the proof.
+`check_areaportals` does the shape check before the compile: every rim face must land in a world
+brush, and a `func_detail` edge is reported as a gap.
 Sources: [Valve Developer Community: areaportal](https://developer.valvesoftware.com/wiki/areaportal),
 [VDU: Controlling visibility with areaportals and occluders](https://valvedev.info/guides/controlling-visibility-with-areaportals-and-occluders).
 

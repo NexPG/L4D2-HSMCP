@@ -72,9 +72,11 @@ proportional to size: Cold Stream runs 30–49 weapon spawners against a median 
 
 ## What the BSP cannot show
 
-- **`func_detail` is stripped by vbsp.** A BSP census shows 0; the decompiled sources on the
-  [VDC dissection](https://developer.valvesoftware.com/wiki/Dissection_of_Official_L4D2_Campaigns)
-  list 701 in `c1m1`. Brush-model counts are the surviving proxy.
+- **`func_detail` entities are stripped, but the layer is countable.** vbsp removes the entity,
+  yet the brushes keep `CONTENTS_DETAIL` (0x08000000); `readBrushes` counts them. On `c1m1`
+  the BSP has **941 detail brushes, 701 of them with the plain SOLID|DETAIL value** — the same
+  701 the VDC dissection lists as `func_detail`. Grouping and identity are still lost; the
+  layer is not.
 - **`func_instance` / prefab identity is lost.** vbsp collapses or leaves the entity; the BSP
   cannot say a room was `prop_swamphouse01`.
 - **Exact ceilings are approximated** by a ray sample, and the original brush grouping is gone.
