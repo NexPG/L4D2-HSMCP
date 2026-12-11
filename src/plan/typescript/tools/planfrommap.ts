@@ -410,7 +410,12 @@ export function planFromMap(bspPath: string, outPath?: string, name?: string): P
       seenAreas.add(id);
       component.push(area);
       for (const neighbour of graph.neighbors.get(id) ?? []) {
-        if (!seenAreas.has(neighbour)) stack.push(neighbour);
+        if (seenAreas.has(neighbour)) continue;
+        const other = graph.byId.get(neighbour);
+        // A stair/ladder joins two floors; it does not make them one room. Stock navs often
+        // carry no DOOR_TAG, so the height step is the only reliable room boundary left.
+        if (other && Math.abs((other.minZ + other.maxZ) / 2 - (area.minZ + area.maxZ) / 2) > 48) continue;
+        stack.push(neighbour);
       }
     }
     if (component.length < 3) continue;
@@ -429,6 +434,26 @@ export function planFromMap(bspPath: string, outPath?: string, name?: string): P
       .filter((room): room is number => room !== undefined);
     for (const room of joined.slice(1)) parent[find(room)] = find(joined[0]!);
   }
+  // Stacked floors. A door joins rooms on one level; the room above it is the same building.
+  // Two rooms are stacked when their footprints overlap by at least half of the smaller one
+  // and the vertical gap between them is less than a floor and a landing.
+  for (let i = 0; i < rooms.length; i += 1) {
+    for (let j = i + 1; j < rooms.length; j += 1) {
+      const a = rooms[i]!.box;
+      const b = rooms[j]!.box;
+      const overlapX = Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX);
+      const overlapY = Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY);
+      if (overlapX <= 0 || overlapY <= 0) continue;
+      const smaller = Math.min(
+        (a.maxX - a.minX) * (a.maxY - a.minY),
+        (b.maxX - b.minX) * (b.maxY - b.minY),
+      );
+      const gap = Math.max(0, Math.max(a.minZ, b.minZ) - Math.min(a.maxZ, b.maxZ));
+      if (smaller > 0 && (overlapX * overlapY) / smaller >= 0.5 && gap <= 256) {
+        parent[find(i)] = find(j);
+      }
+    }
+  }
   // A room with no door neighbour is still a space (the street): keep it only when it is large.
   const clusters = new Map<number, number[]>();
   for (let i = 0; i < rooms.length; i += 1) {
@@ -437,7 +462,7 @@ export function planFromMap(bspPath: string, outPath?: string, name?: string): P
   }
   const buildings = [...clusters.values()]
     .filter((indices) => indices.length >= 2 || indices.reduce((n, i) => n + rooms[i]!.areaIds.length, 0) >= 20)
-    .slice(0, 24)
+    .slice(0, 64)
     .map((indices, index) => {
       const group = indices.map((i) => rooms[i]!.box);
       // bounding box of the group
@@ -477,6 +502,7 @@ export function planFromMap(bspPath: string, outPath?: string, name?: string): P
           : (Math.abs(goalCenter.x - cx) <= width / 2 && Math.abs(goalCenter.y - cy) <= depth / 2)
             ? "safe-room" as const
             : "context" as const,
+        entrances: [] as Array<{ x: number; y: number; z: number; width: number; face: "north" | "east" | "south" | "west" }>,
 
         floorsPlan: levels.map(([, members], level) => ({
           level: level + 1,
@@ -484,18 +510,83 @@ export function planFromMap(bspPath: string, outPath?: string, name?: string): P
           height: 128,
           rooms: members.map((member, roomIndex) => {
             const r = group[member]!;
+            const w = Math.min(width, Math.max(64, Math.round((r.maxX - r.minX) / 64) * 64));
+            const d = Math.min(depth, Math.max(64, Math.round((r.maxY - r.minY) / 64) * 64));
+            const x = Math.min(width / 2 - w / 2, Math.max(-width / 2 + w / 2, Math.round((r.minX + r.maxX) / 2 - cx)));
+            const y = Math.min(depth / 2 - d / 2, Math.max(-depth / 2 + d / 2, Math.round((r.minY + r.maxY) / 2 - cy)));
             return {
               id: `r${member}_${roomIndex}`,
               name: `Room ${roomIndex + 1}`,
-              x: Math.round((r.minX + r.maxX) / 2 - cx),
-              y: Math.round((r.minY + r.maxY) / 2 - cy),
-              width: Math.max(64, Math.round((r.maxX - r.minX) / 64) * 64),
-              depth: Math.max(64, Math.round((r.maxY - r.minY) / 64) * 64),
+              x,
+              y,
+              width: w,
+              depth: d,
             };
           }),
+          doors: [],
+          stairs: [] as Array<{ id: string; kind: "stair"; x: number; y: number; width: number; depth: number; to: number }>,
         })),
       };
     });
+
+  // ---- stairs between stacked floors ---------------------------------------------
+  // A floor above another is not reachable by geometry alone; the survey records a stair where
+  // the two floor footprints overlap. The build pass replaces it with the real flight.
+  for (const building of buildings) {
+    if (building.floorsPlan.length < 2) continue;
+    const boxes = building.floorsPlan.map((floor) => {
+      const xs = floor.rooms.flatMap((room: { x: number; width: number }) => [room.x - room.width / 2, room.x + room.width / 2]);
+      const ys = floor.rooms.flatMap((room: { y: number; depth: number }) => [room.y - room.depth / 2, room.y + room.depth / 2]);
+      return xs.length === 0 || ys.length === 0
+        ? null
+        : { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+    });
+    for (let level = 0; level < boxes.length - 1; level += 1) {
+      const a = boxes[level];
+      const b = boxes[level + 1];
+      if (!a || !b) continue;
+      const overlapX = Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX);
+      const overlapY = Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY);
+      if (overlapX <= 0 || overlapY <= 0) continue;
+      const x = Math.round((Math.max(a.minX, b.minX) + Math.min(a.maxX, b.maxX)) / 2);
+      const y = Math.round((Math.max(a.minY, b.minY) + Math.min(a.maxY, b.maxY)) / 2);
+      building.floorsPlan[level]!.stairs.push({ id: `stair_${level}_up`, kind: "stair", x, y, width: 64, depth: 96, to: level + 2 });
+      building.floorsPlan[level + 1]!.stairs.push({ id: `stair_${level}_down`, kind: "stair", x, y, width: 64, depth: 96, to: level + 1 });
+    }
+  }
+
+  // ---- doors become entrances ----------------------------------------------------
+  // A nav cluster is a room; a door entity is what makes it a building you can enter. The
+  // entity's origin is the hinge, so the entrance sits on the building's shell near it.
+  const doorClasses = /^(prop_door_rotating|prop_door_rotating_checkpoint|func_door|func_door_rotating)$/i;
+  const doorEntities = entities.filter(
+    (entity) => doorClasses.test(entity.classname ?? "") && entity.origin !== undefined,
+  );
+  for (const building of buildings) {
+    const near = doorEntities.filter((door) => {
+      const point = origin(door);
+      return (
+        Math.abs(point[0] - building.x) <= building.width / 2 + 64 &&
+        Math.abs(point[1] - building.y) <= building.depth / 2 + 64 &&
+        Math.abs(point[2] - building.baseZ) <= 512
+      );
+    });
+    if (near.length === 0) continue;
+    building.enterable = true;
+    const seen = new Set<string>();
+    for (const door of near.slice(0, 6)) {
+      const [x, y, z] = origin(door);
+      const key = `${Math.round(x)}:${Math.round(y)}:${Math.round(z)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const dx = x - building.x;
+      const dy = y - building.y;
+      const face = Math.abs(dx) / building.width > Math.abs(dy) / building.depth
+        ? dx > 0 ? "east" as const : "west" as const
+        : dy > 0 ? "north" as const : "south" as const;
+      building.entrances.push({ x: Math.round(x), y: Math.round(y), z: Math.round(z), width: 64, face });
+    }
+  }
 
   // ---- context buildings from roof faces -----------------------------------------
   // A facade cannot be walked into, so it has no nav: its roof is the evidence that a volume

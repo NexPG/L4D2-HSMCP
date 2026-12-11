@@ -1332,7 +1332,7 @@ export function checkMapPlan(path: string, plan: MapPlan): PlanCheck {
       const nearest = Math.min(
         ...routeSamplesAll.map((point) => Math.hypot(point[0] - entrance.x, point[1] - entrance.y)),
       );
-      if (!Number.isFinite(nearest) || nearest > 160) {
+      if (plan.origin !== "imported" && (!Number.isFinite(nearest) || nearest > 160)) {
         add(
           "error",
           "entrance-off-route",
@@ -1342,7 +1342,7 @@ export function checkMapPlan(path: string, plan: MapPlan): PlanCheck {
       const ground = terrainAt(plan, entrance.x, entrance.y);
       const atBase = Math.abs(entrance.z - building.baseZ) <= 48;
       const atTerrain = Math.abs(entrance.z - ground) <= 48;
-      if (!atBase && !atTerrain) {
+      if (plan.origin !== "imported" && !atBase && !atTerrain) {
         add(
           "warning",
           "entrance-z",

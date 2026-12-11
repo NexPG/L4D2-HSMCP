@@ -13,12 +13,19 @@ geometry. Do not edit an imported plan as if it were authored: the checker will 
 rules the map never claimed to follow.
 
 Covered today, all read from the compiled map rather than guessed: route and side branches from
-the nav graph; start, safe room, checkpoints and item spawns; rooms as nav components, and
-buildings as rooms joined **through door areas**; floors, sections and a basement level;
-doors from entities; stairs as the route's own flights plus nav ladders; static props with a
-role (cover, landmark, item cluster, prop); water polygons and `func_nav_blocker` volumes;
-the terrain heightfield from collision plus the BSP displacements; districts by height band;
-the palette (sky, materials, models); and the `finale` block from `trigger_finale`.
+the nav graph; start, safe room, checkpoints and item spawns; rooms as nav components split at
+a door area **or a height step** (a stair joins two rooms, it does not merge them); buildings as
+rooms joined through door areas **and stacked by overlapping footprints**, so a multi-storey
+building stays one building; floors as 64 u bands with their own rooms; entrances from the door
+entities inside or beside the footprint; stairs where two stacked floor footprints overlap;
+static props with a role (cover, landmark, item cluster, prop); water polygons and
+`func_nav_blocker` volumes; the terrain heightfield from collision plus the BSP displacements;
+districts by height band; the palette (sky, materials, models); and the `finale` block from
+`trigger_finale`.
+
+An imported survey is exempt from the authoring rules that assume a designer: a side entrance
+far from the route is a measurement, not a mistake, and the approval checks for boundary,
+relief, multi-storey and building source do not apply.
 
 Still holes, and why they are not tool bugs: the stock nav `places[]` table is empty, so rooms
 are "Room 1" and "Middle level", not "Stairwell"; terrain cells with no collision (roofs, sky,

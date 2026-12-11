@@ -5,6 +5,19 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.346-alpha - 2026-12-11
+
+- **The survey keeps the architecture.** `plan_from_map` split rooms only at nav door tags,
+  which stock meshes often lack, and hardcoded `enterable: false`: `c1m1_hotel` came back as
+  one enterable building, one floor, no doors. Rooms now split at height steps as well, stacked
+  footprints with at least half overlap become one building, door entities become entrances, and
+  stairs are recorded where two stacked floor footprints overlap. The same hotel now surveys as
+  3 enterable, 3 multi-floor buildings with 12 entrances and 8 stairs.
+- **An imported survey is exempt from authoring rules.** A side entrance far from the route is a
+  measured door, not a design error; `entrance-off-route` and `entrance-z` no longer fire on
+  `origin: "imported"`. The survey of `c1m1` checks with zero findings instead of a screen of
+  false errors.
+
 ## 0.0.345-alpha - 2026-12-11
 
 - **The detail layer is measured, not assumed lost.** `readBrushes` decodes the BRUSHES lump and
