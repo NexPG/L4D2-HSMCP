@@ -5,6 +5,15 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.349-alpha - 2026-12-11
+
+- **The plan's heightfield imports.** `write_terrain_profile` writes `terrain.heights` as two
+  triangular prisms per cell sharing a flat bottom: the surface is exact at every grid corner and
+  the patch seals, which a displacement does not. It reports the steepest corner slope and warns
+  above 45 degrees, where nav stops. `write_vmf_terrain` remains the smooth displaced patch for a
+  slope or profile; this is the arbitrary grid from `plan.json`.
+- Tool count: 343.
+
 ## 0.0.348-alpha - 2026-12-11
 
 - **A storeyed shell is one call.** `write_building_shell` writes the ground slab, perimeter
