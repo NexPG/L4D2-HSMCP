@@ -13,9 +13,10 @@ that cost the run time.
 - **The live orphan check no longer declares a whole mesh orphan.** `nav_analyze` is
   asynchronous: a report issued at `Custom game-specific analysis... 0%` has no reachability
   data and selects every area (537 of 537). `nav_trouble_report` now reads the last analysis
-  percentage, returns `verdict: "warn"` with a `nav-analysis-incomplete` finding, clears the
-  bogus selection and coordinates, and leaves every other check intact. `run_campaign_gate`
-  accepts `warn`; the offline dump is the orphan oracle.
+  percentage, returns a `nav-analysis-incomplete` warning, discards the orphan failure and the
+  mesh-wide selection, and keeps every other check: an all-orphan mesh is `warn` (the gate
+  accepts it), while a real `Missing Battlefield` next to it still fails. The offline dump is
+  the orphan oracle.
 - **A portal buried in a solid block is caught before vbsp.** `check_areaportals` passed a portal
   whose rim was sealed but whose faces looked into world geometry; vbsp then stopped with
   `areaportal brush doesn't touch two areas`. It now probes both faces and reports

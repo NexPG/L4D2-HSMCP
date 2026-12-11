@@ -80,9 +80,10 @@ export function parseNavAnalysis(text: string): NavAnalysisState {
 /**
  * Drops the orphan failure a missing analysis invents, and returns the warning to report.
  *
- * Only an all-orphan failure set is explained by the missing analysis. A mesh with a real
- * `Missing Finale` failure keeps it: that check does not need reachability, and hiding it
- * would turn a bad build into a warning. Returns null when there is nothing to say.
+ * Only the orphan check needs reachability; the others do not. So the incomplete analysis
+ * removes an `Orphan` failure wherever it appears and keeps every other failure, because a
+ * real `Missing Finale` next to a bogus orphan must still stop the gate. The selection is the
+ * whole mesh, so its coordinates are cleared too. Returns null when there is nothing to say.
  */
 export function reconcileNavAnalysis(
   report: NavTroubleReport,
@@ -94,16 +95,16 @@ export function reconcileNavAnalysis(
     rule: "nav-analysis-incomplete",
     message:
       `the engine's custom nav analysis reached ${analysis.percent ?? 0}%; the orphan check ` +
-      "had no reachability data and selected the whole mesh. Use the offline dump for " +
-      "orphans; the other live checks are still valid.",
+      "had no reachability data and selected the whole mesh. Its count is discarded; the other " +
+      "live checks are still valid, and the offline dump is the orphan oracle.",
   };
-  const onlyOrphans =
-    report.failures.length > 0 && report.failures.every((failure) => /^orphan$/i.test(failure.name));
-  if (!onlyOrphans) return warning;
-  report.failures = [];
+  const hadOrphan = report.failures.some((failure) => /^orphan$/i.test(failure.name));
+  if (!hadOrphan) return warning;
+  report.failures = report.failures.filter((failure) => !/^orphan$/i.test(failure.name));
   report.selectedAreas = null;
   report.selectedPoints = [];
-  report.verdict = report.checks.length === 0 ? "unknown" : "warn";
+  report.verdict =
+    report.checks.length === 0 ? "unknown" : report.failures.length > 0 ? "fail" : "warn";
   return warning;
 }
 

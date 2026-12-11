@@ -21,10 +21,11 @@ and attributes, the live report names regions. They are not interchangeable, and
 `nav_analyze` is asynchronous: the engine keeps computing reachability during the intro, and a
 report issued before it finishes has none. The orphan check then selects every area — on a
 537-area map it prints `Orphan check found 537 areas` and `Selected 537 trouble areas`. The tool
-returns `verdict: "warn"` with a `nav-analysis-incomplete` finding, clears the bogus selection and
-the gate accepts the warning; the other checks are real. The offline `read_nav_dump` is the
-orphan oracle for that build. Do not delete geometry to satisfy the count — it is the analysis
-that is missing, not a connection.
+returns a `nav-analysis-incomplete` warning, discards the orphan count and the mesh-wide
+selection, and keeps every other check. If no other check failed the verdict is `warn` and the
+gate accepts it; a real `Missing Battlefield` or `Missing Finale` next to the bogus orphan still
+fails. The offline `read_nav_dump` is the orphan oracle for that build. Do not delete geometry to
+satisfy the count — it is the analysis that is missing, not a connection.
 
 **Symptom → cause → check → fix**
 

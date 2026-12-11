@@ -184,13 +184,13 @@ describe("reconcileNavAnalysis", () => {
     expect(report.verdict).toBe("warn");
   });
 
-  it("keeps a real failure and still warns about the analysis", () => {
+  it("drops the bogus orphan and keeps a real failure next to it", () => {
     const report = parseNavTrouble(
       "Orphan check found 537 areas\nMissing Finale check found 2 areas",
     );
     const warning = reconcileNavAnalysis(report, { percent: 0, incomplete: true });
     expect(warning).not.toBeNull();
-    expect(report.failures.map((f) => f.name)).toEqual(["Orphan", "Missing Finale"]);
+    expect(report.failures.map((f) => f.name)).toEqual(["Missing Finale"]);
     expect(report.verdict).toBe("fail");
   });
 
