@@ -5,6 +5,19 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.348-alpha - 2026-12-11
+
+- **A storeyed shell is one call.** `write_building_shell` writes the ground slab, perimeter
+  walls per floor with door openings and lintels, a slab above every floor with stair openings
+  cut out, and a roof. The multi-storey building the plan now requires no longer starts with an
+  afternoon of hand-placed slabs.
+- **The boundary is one call.** `write_boundary` writes the chapter's dominant device: fog
+  (`start/end/farz/colour`), a `sky_camera`, areaportals and occluders (through the same
+  `writePortal` path as `write_portal`), playerclip volumes as `TOOLS/TOOLSPLAYERCLIP` world
+  brushes, and `trigger_hurt` volumes. The corpus median is 33 areaportals and 28 clip volumes
+  per chapter; hand-placing them is what an agent skips.
+- Tool count: 342.
+
 ## 0.0.347-alpha - 2026-12-11
 
 - **Anatomy in the product.** `read_map_anatomy` promotes the 55-chapter study instrument: world

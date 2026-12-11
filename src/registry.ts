@@ -79,6 +79,8 @@ import { workspaceTools } from "./core/typescript/tools/workspace.js";
 import { mapPlanTools } from "./plan/typescript/tools/mapplan.js";
 import { planFromMapTool } from "./plan/typescript/tools/planfrommap.js";
 import { mapAnatomyTool } from "./plan/typescript/tools/mapanatomy.js";
+import { writeBuildingShellTool } from "./maps/typescript/tools/buildingshell.js";
+import { writeBoundaryTool } from "./maps/typescript/tools/boundary.js";
 import { hlmvTools } from "./hammer/typescript/tools/hlmv.js";
 import { inputTools } from "./hammer/typescript/tools/input.js";
 import { liveQueueTools } from "./hammer/typescript/tools/livequeue.js";
@@ -189,6 +191,8 @@ export const allTools: AnyToolDef[] = [
   ...mapPlanTools,
   planFromMapTool,
   mapAnatomyTool,
+  writeBuildingShellTool,
+  writeBoundaryTool,
   ...hammerTools,
   ...hammerLiveTools,
   ...windowTools,

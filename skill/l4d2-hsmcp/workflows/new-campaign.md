@@ -41,11 +41,13 @@ work below is ordered so each step can fail cheaply.
    54 of 55 have terrain relief; the two deliberately flat heightfields are a rooftop and an
    apron. For every building the plan names a source: `brush` for a playable interior, `prefab`
    for a reusable whole building (`insert_prefab`), `model` for a facade. A multi-storey
-   enterable building is a stack of floor slabs with stair openings, not one tall room.
+   enterable building is a stack of floor slabs with stair openings, not one tall room:
+   `write_building_shell` writes that shell in one call.
 3. Carve the route the plan names: spawn, play space and the **safe room** at the exit with a
    real doorway. Build the boundary with the chapter: 3D skybox, fog, areaportals/occluders,
-   playerclip and trigger_hurt. Do not size the world to the nav — the corpus hides a median
-   77% of the world box behind skybox, fog and out-of-play geometry.
+   playerclip and trigger_hurt; `write_boundary` writes fog, the sky camera, portals, clip and
+   hurt volumes from `site.boundary` in one pass. Do not size the world to the nav — the corpus
+   hides a median 77% of the world box behind skybox, fog and out-of-play geometry.
 4. Add lights. The corpus keeps one sun per campaign and changes fog and light count per
    chapter; an interior needs the covered/headroom budget from the plan, not exterior lighting.
 5. Dress the world, not just the shell: `write_vmf_terrain` + `sculpt_displacement` +

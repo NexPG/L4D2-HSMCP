@@ -1,6 +1,6 @@
 # VMF authoring
 
-98 tools: source maps: files, entities, brushes, faces, lighting, overlays, instances, terrain and weather.
+100 tools: source maps: files, entities, brushes, faces, lighting, overlays, instances, terrain and weather.
 
 Part of the [tool catalogue](README.md). Generated from the registry by `pnpm docs:tools`.
 
@@ -62,6 +62,8 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 | `move_vertices` | Moves named corners of one brush: Hammer's vertex manipulation tool. |
 | `read_vmf_solids` | Rebuilds every brush of a .vmf from its planes and checks that it is a closed convex volume. |
 | `transform_solids` | Moves, turns, scales or mirrors brushes that are already in a .vmf. |
+| `write_boundary` | Writes a chapter's boundary in one pass: env_fog_controller (start/end/farz/colour), a sky_camera, areaportals and occluders, playerclip volumes (world brushes with the TOOLS/TOOLSPLAYERCLIP texture) and trigger_hurt volumes. |
+| `write_building_shell` | Builds a storeyed building shell: a ground slab, perimeter walls per floor with door openings and lintels, a slab above every floor with stair openings cut out, and a roof. |
 | `write_vmf_fitting` | Builds the things a room is finished with -- a door casing, a counter, skirting or a cornice -- as the several brushes each of them actually is. |
 | `write_vmf_solid` | Creates brushes in a .vmf from a shape description: box, wedge (a ramp), cylinder (an n-sided prism), or convex for a hull given face by face. |
 

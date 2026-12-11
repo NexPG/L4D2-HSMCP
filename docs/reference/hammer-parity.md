@@ -19,7 +19,7 @@ Four things are true of every row below, and worth saying once rather than in ea
   says which of these have been through a compiler, an engine, or an outside implementation.
   This one is about reach.
 
-Last checked against the tool list on 11/12/2026: **340 tools**.
+Last checked against the tool list on 11/12/2026: **342 tools**.
 
 ## The file itself
 
@@ -41,6 +41,8 @@ getting `ENOENT` on the first call.
 | Hammer | Here | Notes |
 |---|---|---|
 | Block tool - box | `write_vmf_solid` | |
+| Building shell | `write_building_shell` | Floors, perimeter walls with door lintels, stair openings and a roof in one call |
+| Chapter boundary | `write_boundary` | Fog, sky_camera, areaportals/occluders, playerclip and hurt volumes from the plan |
 | Terrain patch | `write_vmf_terrain` | Grid -> displacement -> slope/profile -> noise -> sew in one call |
 | Block tool — wedge | `write_vmf_solid` | Five faces, not a box with a collapsed edge |
 | Block tool — cylinder | `write_vmf_solid` | Half-step offset, so an even prism faces an axis |

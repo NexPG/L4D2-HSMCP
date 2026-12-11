@@ -1,6 +1,6 @@
 # Tool catalogue
 
-340 tools. This page groups them by the job you are doing; each tool's own description is the
+342 tools. This page groups them by the job you are doing; each tool's own description is the
 authority on its arguments. Every tool states its realm (`map` for files, `local` for a host
 binary) and whether it is guarded. Writing and local tools need `confirm: true` or an entry in
 `toolAllowlist`.
@@ -255,6 +255,8 @@ binary) and whether it is guarded. Writing and local tools need `confirm: true` 
 | `write_vmf` | empty `.vmf`, Hammer's File > New |
 | `edit_vmf` | add/update/remove entities and outputs by splicing |
 | `write_vmf_solid` | brushes from box, wedge, cylinder, convex; also into a brush entity by id |
+| `write_building_shell` | storeyed shell: slabs, perimeter walls with door lintels, stair openings, roof |
+| `write_boundary` | fog, sky_camera, areaportals/occluders, playerclip and hurt volumes in one pass |
 | `write_vmf_terrain` | floor grid + displacement + noise + sew in one call |
 | `write_vmf_water` | `func_water_analog` + `water_lod_control`, Water shader checked |
 | `place_door` | rotating door with the origin on the hinge; checkpoint class and name reported |
