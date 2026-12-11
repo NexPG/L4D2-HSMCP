@@ -5,6 +5,13 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.356-alpha - 2026-12-11
+
+- **`write_building_shell` cuts windows, not only doors.** A shell with door openings and no
+  windows is a box with a lid; the tool now takes `windows` with `sill`/`height` and writes the
+  wall below, the head above and the side segments, on any side and storey. The wall builder is
+  one loop over four sides and a cut list instead of four near-identical blocks.
+
 ## 0.0.355-alpha - 2026-12-11
 
 The third cold run's maps were playable but read as boxes: flat ground, one route, shells

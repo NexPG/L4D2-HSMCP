@@ -32,6 +32,7 @@ describe("write_building_shell", () => {
         floors: 2,
         floorHeight: 256,
         doors: [{ side: "south", floor: 1, offset: 0, width: 128, height: 112 }],
+        windows: [{ side: "east", floor: 1, offset: 0, width: 96, height: 64, sill: 96 }],
         stairOpenings: [{ floor: 1, x: 0, y: 0, width: 128, depth: 128 }],
         confirm: true,
       } as never,

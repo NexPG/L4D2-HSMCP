@@ -53,10 +53,11 @@ function subtract(base: Rect, holes: Rect[]): Rect[] {
 export const writeBuildingShellTool = defineTool({
   name: "write_building_shell",
   description:
-    "Builds a storeyed building shell: a ground slab, perimeter walls per floor with door " +
-    "openings and lintels, a slab above every floor with stair openings cut out, and a roof. " +
-    "The plan's multi-storey building stops being a stack of hand-placed brushes; the build " +
-    "pass adds interior walls, stairs, doors and props inside it. Guarded.",
+    "Builds a storeyed building shell: a ground slab, perimeter walls per floor with door and " +
+    "window openings (sill and head), lintels, a slab above every floor with stair openings " +
+    "cut out, and a roof. The plan's multi-storey building stops being a stack of hand-placed " +
+    "brushes; the build pass adds interior walls, stairs, doors, window models, trim and props " +
+    "inside it. Guarded.",
   realm: "map",
   guarded: true,
   meta: { "anthropic/requiresUserInteraction": true },
@@ -88,6 +89,22 @@ export const writeBuildingShellTool = defineTool({
       )
       .default([])
       .describe("Openings cut through the perimeter walls, with a lintel above each."),
+    windows: z
+      .array(
+        z.object({
+          side: SIDE,
+          floor: z.number().int().min(1).default(1).describe("Storey number; the ground storey is 1."),
+          offset: z.number().default(0).describe("Along the side from its centre."),
+          width: z.number().positive().default(96),
+          height: z.number().positive().default(64),
+          sill: z.number().positive().default(96).describe("Wall below the opening."),
+        }),
+      )
+      .default([])
+      .describe(
+        "Window openings cut through the perimeter walls, with a sill below and a head above. " +
+          "Use them with a window model and a light; a shell with no openings reads as a box.",
+      ),
     stairOpenings: z
       .array(
         z.object({
@@ -134,6 +151,7 @@ export const writeBuildingShellTool = defineTool({
     const ceilingMaterial = args.ceilingMaterial ?? "BUILDINGS/CONCRETE01";
     const groundSlab = args.groundSlab ?? true;
     const doors = args.doors ?? [];
+    const windows = args.windows ?? [];
     const stairOpenings = args.stairOpenings ?? [];
     const halfW = args.width / 2;
     const halfD = args.depth / 2;
@@ -147,49 +165,66 @@ export const writeBuildingShellTool = defineTool({
       if (door.floor > args.floors) warnings.push(`door on storey ${door.floor} is above the roof; skipped`);
       if (door.height >= floorHeight) warnings.push(`door on ${door.side} F${door.floor} is as tall as the storey; no lintel`);
     }
+    for (const window of windows) {
+      if (window.floor > args.floors) warnings.push(`window on storey ${window.floor} is above the roof; skipped`);
+      if (window.sill + window.height >= floorHeight) {
+        warnings.push(
+          `window on ${window.side} F${window.floor} leaves no head: sill ${window.sill} plus ` +
+            `height ${window.height} reaches the storey`,
+        );
+      }
+    }
 
     for (let floor = 0; floor < args.floors; floor += 1) {
       const level = floor + 1;
       const z0 = args.baseZ + floor * floorHeight;
       const z1 = z0 + floorHeight;
-      const openings = doors.filter((door) => door.floor === level);
-      const runs = (side: Side, a0: number, a1: number) => {
-        const sideDoors = openings.filter((door) => door.side === side).sort((a, b) => a.offset - b.offset);
-        const cuts = sideDoors
-          .map((door) => {
-            const centre = (side === "east" || side === "west" ? args.y : args.x) + door.offset;
-            return { start: Math.max(a0, centre - door.width / 2), end: Math.min(a1, centre + door.width / 2), door };
-          })
-          .filter((cut) => cut.end - cut.start > 1);
-        const segments: Array<[number, number]> = [];
-        let cursor = a0;
-        for (const cut of cuts.sort((a, b) => a.start - b.start)) {
-          if (cut.start > cursor) segments.push([cursor, cut.start]);
+      const levelDoors = doors.filter((door) => door.floor === level);
+      const levelWindows = windows.filter((window) => window.floor === level);
+      const sides: Array<{
+        side: Side;
+        alongX: boolean;
+        a0: number;
+        a1: number;
+        fixedLo: number;
+        fixedHi: number;
+      }> = [
+        { side: "west", alongX: false, a0: y0, a1: y1, fixedLo: x0, fixedHi: x0 + t },
+        { side: "east", alongX: false, a0: y0, a1: y1, fixedLo: x1 - t, fixedHi: x1 },
+        { side: "south", alongX: true, a0: x0, a1: x1, fixedLo: y0, fixedHi: y0 + t },
+        { side: "north", alongX: true, a0: x0, a1: x1, fixedLo: y1 - t, fixedHi: y1 },
+      ];
+      for (const side of sides) {
+        const centre = (side.alongX ? args.x : args.y);
+        const cuts = [
+          ...levelDoors
+            .filter((door) => door.side === side.side)
+            .map((door) => ({ start: centre + door.offset - door.width / 2, end: centre + door.offset + door.width / 2, bottom: 0, top: door.height })),
+          ...levelWindows
+            .filter((window) => window.side === side.side)
+            .map((window) => ({ start: centre + window.offset - window.width / 2, end: centre + window.offset + window.width / 2, bottom: window.sill, top: window.sill + window.height })),
+        ]
+          .map((cut) => ({ ...cut, start: Math.max(side.a0, cut.start), end: Math.min(side.a1, cut.end) }))
+          .filter((cut) => cut.end - cut.start > 1)
+          .sort((a, b) => a.start - b.start);
+
+        const wall = (a: number, b: number, za: number, zb: number) => {
+          walls.push(
+            side.alongX
+              ? box([a, side.fixedLo, za], [b, side.fixedHi, zb])
+              : box([side.fixedLo, a, za], [side.fixedHi, b, zb]),
+          );
+        };
+        let cursor = side.a0;
+        for (const cut of cuts) {
+          if (cut.start > cursor) wall(cursor, cut.start, z0, z1);
           cursor = Math.max(cursor, cut.end);
         }
-        if (cursor < a1) segments.push([cursor, a1]);
-        return { segments, cuts };
-      };
-
-      const west = runs("west", y0, y1);
-      for (const [a, b] of west.segments) walls.push(box([x0, a, z0], [x0 + t, b, z1]));
-      for (const cut of west.cuts) {
-        if (cut.door.height < floorHeight) walls.push(box([x0, cut.start, z0 + cut.door.height], [x0 + t, cut.end, z1]));
-      }
-      const east = runs("east", y0, y1);
-      for (const [a, b] of east.segments) walls.push(box([x1 - t, a, z0], [x1, b, z1]));
-      for (const cut of east.cuts) {
-        if (cut.door.height < floorHeight) walls.push(box([x1 - t, cut.start, z0 + cut.door.height], [x1, cut.end, z1]));
-      }
-      const south = runs("south", x0, x1);
-      for (const [a, b] of south.segments) walls.push(box([a, y0, z0], [b, y0 + t, z1]));
-      for (const cut of south.cuts) {
-        if (cut.door.height < floorHeight) walls.push(box([cut.start, y0, z0 + cut.door.height], [cut.end, y0 + t, z1]));
-      }
-      const north = runs("north", x0, x1);
-      for (const [a, b] of north.segments) walls.push(box([a, y1 - t, z0], [b, y1, z1]));
-      for (const cut of north.cuts) {
-        if (cut.door.height < floorHeight) walls.push(box([cut.start, y1 - t, z0 + cut.door.height], [cut.end, y1, z1]));
+        if (cursor < side.a1) wall(cursor, side.a1, z0, z1);
+        for (const cut of cuts) {
+          if (cut.bottom > 0) wall(cut.start, cut.end, z0, z0 + cut.bottom);
+          if (cut.top < floorHeight) wall(cut.start, cut.end, z0 + cut.top, z1);
+        }
       }
     }
 
