@@ -636,7 +636,8 @@ describe("map plan drawings", () => {
     const source = join(__dirname, "fixtures", "nomercy-c1m1.json");
     const parsed = MapPlanSchema.parse(JSON.parse(readFileSync(source, "utf8")));
     const check = checkMapPlan(source, parsed);
-    expect(check.findings.map((finding) => `${finding.rule}: ${finding.message}`)).toEqual([]);
+    expect(check.findings.filter((finding) => finding.severity === "error")).toEqual([]);
+    expect(check.findings.map((finding) => finding.rule)).toContain("prefab-none");
   });
 
   it("accepts a 2D route point and fills its height", () => {
@@ -732,7 +733,10 @@ describe("map plan drawings", () => {
     const source = join(__dirname, "fixtures", "nomercy-c8m1.json");
     const parsed = MapPlanSchema.parse(JSON.parse(readFileSync(source, "utf8")));
     const check = checkMapPlan(source, parsed);
-    expect(check.findings.map((finding) => `${finding.rule}: ${finding.message}`)).toEqual([]);
+    expect(check.findings.filter((finding) => finding.severity === "error")).toEqual([]);
+    expect(check.findings.map((finding) => finding.rule)).toEqual(
+      expect.arrayContaining(["prefab-none", "route-no-branch"]),
+    );
   });
 
   it("accepts an imported survey plan: No Mercy c8m1 from plan_from_map", () => {
@@ -746,7 +750,10 @@ describe("map plan drawings", () => {
     const source = join(__dirname, "fixtures", "dead-center-c1m1.json");
     const parsed = MapPlanSchema.parse(JSON.parse(readFileSync(source, "utf8")));
     const check = checkMapPlan(source, parsed);
-    expect(check.findings.map((finding) => `${finding.rule}: ${finding.message}`)).toEqual([]);
+    expect(check.findings.filter((finding) => finding.severity === "error")).toEqual([]);
+    expect(check.findings.map((finding) => finding.rule)).toEqual(
+      expect.arrayContaining(["prefab-none", "route-no-branch"]),
+    );
   });
 });
 
@@ -805,6 +812,12 @@ describe("the authoring contract at approval", () => {
     const model = plan();
     (model.buildings as Array<Record<string, unknown>>)[0]!.source = "model";
     expect(rules(model)).toContain("model-unnamed");
+  });
+
+  it("asks for a prefab decision and a branch", () => {
+    const found = rules(plan());
+    expect(found).toContain("prefab-none");
+    expect(found).toContain("route-no-branch");
   });
 
   it("accepts a door node sitting on the building's wall line", () => {

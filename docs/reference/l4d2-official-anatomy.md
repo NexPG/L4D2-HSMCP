@@ -95,6 +95,9 @@ proportional to size: Cold Stream runs 30–49 weapon spawners against a median 
 5. Keep one sun per campaign; change fog and light count per chapter.
 6. Give the finale a contract: one trigger, FINALE and RESCUE_VEHICLE nav areas, forced
    throwables, and `kind: holdout | gauntlet`.
+7. Read the grammar behind these numbers in
+   [`skill/l4d2-hsmcp/references/planning/space-grammar.md`](../../skill/l4d2-hsmcp/references/planning/space-grammar.md):
+   boundary device, route arc, terrain relief, brush+prop architecture and the prefab limits.
 
 ## Sources
 

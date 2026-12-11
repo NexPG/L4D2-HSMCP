@@ -47,7 +47,10 @@ templates, logs, source, addon, dist and evidence folders.
 ## The authoring order: flow skeleton first, sheets later
 
 The five drawings are views of one JSON, not a sequence to fill in at once. The order below is
-the dependency order; each stage freezes the layer above it.
+the dependency order; each stage freezes the layer above it. Before the skeleton, read
+[`../references/planning/space-grammar.md`](../references/planning/space-grammar.md): the
+official corpus's boundary devices, route arc, terrain relief and prop vocabulary are what the
+skeleton is supposed to carry.
 
 | Stage | `stage` | The agent writes | Gate before the next stage |
 |---|---|---|---|

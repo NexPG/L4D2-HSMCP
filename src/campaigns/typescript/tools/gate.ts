@@ -10,6 +10,7 @@ import { checkFinaleContract } from "./finalecontract.js";
 import { checkTransitionTool } from "./campaignbuild.js";
 import { readStaticProps } from "../../../maps/typescript/tools/measure.js";
 import { navTroubleReport } from "../../../nav/typescript/tools/navtrouble.js";
+import { mapAnatomyTool } from "../../../plan/typescript/tools/mapanatomy.js";
 import { resolveInput } from "../../../core/typescript/tools/paths.js";
 import { runMapTest, runNavGenerate } from "../../../scripts/typescript/tools/runtime.js";
 import { readVmfLint } from "../../../maps/typescript/tools/vmf.js";
@@ -26,6 +27,7 @@ const STAGE = z.enum([
   "nav",
   "props",
   "audit",
+  "anatomy",
   "transition",
   "finale",
   "trouble",
@@ -232,6 +234,14 @@ const MAP_RESULT = z.object({
   props: PROPS.nullable(),
   finale: FINALE.nullable(),
   audit: AUDIT.nullable(),
+  anatomy: z
+    .object({
+      ok: z.boolean(),
+      findings: z.array(
+        z.object({ metric: z.string(), value: z.number(), minimum: z.number(), message: z.string() }),
+      ),
+    })
+    .nullable(),
   trouble: TROUBLE.nullable(),
   test: TEST.nullable(),
 });
@@ -260,7 +270,9 @@ export const runCampaignGate = defineTool({
     "check, VMF lint, compile, nav generation with the string-table dictionary baked, a " +
     "fresh BSP/nav pair, static-prop collision, an offline content audit (item density, " +
     "terrain, atmosphere counts, duplicated targetnames, plus check_map_assets' ranked " +
-    "missing/loose asset and ghost-prop fixes), every chapter transition (door " +
+    "missing/loose asset and ghost-prop fixes), an anatomy gate that holds each chapter to " +
+    "the minima of the 55 official chapters (nav areas, height bands, rooms, hidden margin, " +
+    "displacements, props, brush models), every chapter transition (door " +
     "class near the landmark, matching landmark, arrival volume), the finale contract (type, " +
     "script shape, FINALE/RESCUE_VEHICLE/ESCAPE_ROUTE nav areas), the " +
     "engine's own `nav_trouble_report`, and a map test that installs the exact pair it just " +
@@ -292,7 +304,7 @@ export const runCampaignGate = defineTool({
     maps: z.array(MAP).min(1),
     stages: z
       .array(STAGE)
-      .default(["campaign", "lint", "compile", "nav", "props", "audit", "transition", "finale", "trouble", "test"])
+      .default(["campaign", "lint", "compile", "nav", "props", "audit", "anatomy", "transition", "finale", "trouble", "test"])
       .describe("Stages to run, in this order. Default: all of them."),
     navDir: z
       .string()
@@ -424,6 +436,7 @@ export const runCampaignGate = defineTool({
         props: null,
         finale: null,
         audit: null,
+        anatomy: null,
         trouble: null,
         test: null,
       };
@@ -691,6 +704,35 @@ export const runCampaignGate = defineTool({
         };
         if (!result.audit.ok) {
           hardStop("audit");
+          results.push(result);
+          continue;
+        }
+      }
+
+      if (stages.includes("anatomy") && result.shippingBsp) {
+        stagesRun.push("anatomy");
+        const report = (await mapAnatomyTool.handler(
+          { path: result.shippingBsp, samples: 400, corpus: true },
+          ctx,
+        )) as {
+          corpus: {
+            ok: boolean;
+            findings: Array<{ metric: string; value: number; minimum: number; message: string }>;
+          } | null;
+        };
+        result.anatomy = report.corpus ?? {
+          ok: false,
+          findings: [
+            {
+              metric: "anatomy",
+              value: 0,
+              minimum: 0,
+              message: "read_map_anatomy did not return a corpus comparison",
+            },
+          ],
+        };
+        if (!result.anatomy.ok) {
+          hardStop("anatomy");
           results.push(result);
           continue;
         }

@@ -129,3 +129,29 @@ describe.skipIf(!has.gameContent)("the gate's audit stage", () => {
     expect(audit.assets!.findings.every((finding) => finding.fix.length > 0)).toBe(true);
   });
 });
+
+describe.skipIf(!has.gameContent)("the gate's anatomy stage", () => {
+  it("passes an official chapter against the corpus minima", async () => {
+    const bsp = join(config.gameDir!, "maps", "c1m1_hotel.bsp");
+    if (!existsSync(bsp)) return;
+    const r = (await runCampaignGate.handler(
+      {
+        maps: [{ name: "c1m1_hotel", kind: "first", bsp }],
+        stages: ["anatomy"],
+        confirm: true,
+      } as never,
+      ctx,
+    )) as unknown as {
+      ok: boolean;
+      maps: Array<{
+        anatomy: {
+          ok: boolean;
+          findings: Array<{ metric: string; value: number; minimum: number; message: string }>;
+        } | null;
+      }>;
+    };
+    expect(r.ok).toBe(true);
+    expect(r.maps[0]!.anatomy).not.toBeNull();
+    expect(r.maps[0]!.anatomy!.findings).toEqual([]);
+  }, 120_000);
+});

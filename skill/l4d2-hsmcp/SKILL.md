@@ -192,6 +192,7 @@ invent a workflow from memory.
 | `references/planning/five-drawings.md` | the five drawings, the plan JSON, the checks and why SVG |
 | `references/planning/plan-survey.md` | surveying a stock `.bsp`/`.nav` into an imported plan, and what it cannot recover |
 | `references/planning/route-skeleton.md` | first layer: districts, route nodes, pacing, landmarks, gates, the research and the checks |
+| `references/planning/space-grammar.md` | what an official chapter does: boundary device, route arc, terrain relief, brush+prop architecture, prefab limits |
 | `references/planning/pipeline-research.md` | mission graph, space graph and floor-plan graph; what the research says |
 | `workflows/new-campaign.md` | pass 2: the build pipeline from the approved design |
 | `workflows/model-skin.md` | texture-only model skin: photo -> landmarks -> projection -> bake -> VTF |

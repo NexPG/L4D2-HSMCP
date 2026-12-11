@@ -921,6 +921,15 @@ export function checkMapPlan(path: string, plan: MapPlan): PlanCheck {
     if (plan.site.singleStorey && !plan.site.singleStoreyReason.trim()) {
       add("error", "single-storey-unexplained", "site.singleStorey is true but the reason is empty");
     }
+    if (!plan.routes.some((route) => route.kind !== "critical")) {
+      add(
+        "warning",
+        "route-no-branch",
+        "no branch or escape route: every official chapter has a side path, a loop or a " +
+          "shortcut; a single line reads as a corridor. Add a branch with `from`/`to` anchors, " +
+          "or a one-way exit",
+      );
+    }
     for (const building of plan.buildings) {
       if (building.source === "prefab" && !building.prefab?.trim()) {
         add("error", "prefab-unnamed", `${building.id} says it is a prefab but names none`);
@@ -928,6 +937,15 @@ export function checkMapPlan(path: string, plan: MapPlan): PlanCheck {
       if (building.source === "model" && !building.model?.trim()) {
         add("error", "model-unnamed", `${building.id} says it is a model but names none`);
       }
+    }
+    if (!plan.buildings.some((building) => building.source === "prefab")) {
+      add(
+        "warning",
+        "prefab-none",
+        "no building uses an official prefab. Query `read_official_prefab` before deciding " +
+          "every shell is brush: a stock house, trailer or tent saves a hand-built box and " +
+          "carries real architecture. If the theme has no match, say so in DESIGN.md",
+      );
     }
     if (plan.kind === "campaign" && plan.finale && !plan.finale.kind) {
       add(

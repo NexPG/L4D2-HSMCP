@@ -5,6 +5,25 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.355-alpha - 2026-12-11
+
+The third cold run's maps were playable but read as boxes: flat ground, one route, shells
+without dressing. The cause was not the builders but the quality floor — a plan could pass with a
+plate and a corridor, and the gate never measured the result against the official corpus.
+
+- **The gate now has an `anatomy` stage.** It runs `read_map_anatomy(corpus: true)` on the
+  shipping BSP and stops if the chapter is below the minimum of the 55 official chapters:
+  1,045 nav areas, 7 height bands, 12 rooms, 19% hidden world margin, 1 displacement patch,
+  193 props and 45 brush models. A box cannot pass.
+- **`check_map_plan` warns `route-no-branch`** when the plan has only a critical route, and
+  **`prefab-none`** when no building uses an official prefab; the warning says to query
+  `read_official_prefab` or state why the theme has no match.
+- **`references/planning/space-grammar.md`** distils the campaign dossiers into the design
+  grammar the counts cannot carry: the boundary device, the safe room → threshold → fight →
+  set piece → vista → rest arc, the 13 campaign arcs, terrain relief, brush+prop architecture
+  and the honest prefab catalogue (swamp houses, trailer, tent, entity groups; no auction hall).
+  Routed from `SKILL.md` and `design-a-map.md`.
+
 ## 0.0.354-alpha - 2026-12-11
 
 The third cold run built and packed a campaign, and its friction named the next layer of
