@@ -22,7 +22,15 @@ export interface GameVpk {
 }
 
 export function openGameVpk(gameDir: string): GameVpk | null {
-  const dirPath = join(gameDir, "pak01_dir.vpk");
+  return openVpkContent(join(gameDir, "pak01_dir.vpk"));
+}
+
+/**
+ * Mounts one VPK as content. Add-on models live in their own archive, so the same reader is
+ * used for `addons/<id>.vpk` as for the game's `pak01_dir.vpk`; the model renderer chains an
+ * add-on archive in front of the game archive so a reskin's VMT/VTF wins.
+ */
+export function openVpkContent(dirPath: string): GameVpk | null {
   let archive: VpkArchive;
   try {
     archive = readVpk(readFileSync(dirPath), dirPath);
@@ -88,4 +96,47 @@ export function materialTexture(vpk: GameVpk, material: string): MaterialTexture
   // alpha. A material with an alpha channel but none of these is opaque artwork.
   const alphaTest = /\$(alphatest|translucent|blendtintbybasealpha)\s+(?!0\b)\S+/i.test(vmt);
   return { ...decoded, alphaTest };
+}
+
+/**
+ * Reads from the first source that has the path.
+ *
+ * A model's materials are resolved through the mount order the engine uses: an add-on's VMT
+ * or VTF shadows the stock one without either file being copied. The renderer needs exactly
+ * that, otherwise a reskin drawn from our own views would show the stock texture.
+ */
+export function chainContent(sources: ReadonlyArray<GameVpk | null>): GameVpk | null {
+  const live = sources.filter((source): source is GameVpk => source !== null);
+  if (live.length === 0) return null;
+  if (live.length === 1) return live[0]!;
+  return {
+    path: live.map((source) => source.path).join(" -> "),
+    entries: () => {
+      const seen = new Set<string>();
+      const out: VpkEntry[] = [];
+      for (const source of live) {
+        for (const entry of source.entries()) {
+          const key = entry.path.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push(entry);
+        }
+      }
+      return out;
+    },
+    entry: (path) => {
+      for (const source of live) {
+        const entry = source.entry(path);
+        if (entry) return entry;
+      }
+      return null;
+    },
+    read: (path) => {
+      for (const source of live) {
+        const data = source.read(path);
+        if (data) return data;
+      }
+      return null;
+    },
+  };
 }

@@ -1,53 +1,125 @@
-# Model facing and tilt
+# Model facing and size
 
-A `.mdl` does not store which way is "front". The hull is often symmetric, and
-`read_model_info` returns bounds, not an orientation. A model placed at yaw 0 can face any of
-four directions; the only authority is a look at the model.
+A compiled `.mdl` does **not** store which way is "front". The hull is bounds, not orientation,
+and it is usually symmetric. `$sequence` frames and the skeleton decide the facing, and nothing
+in the file records "this side is the nose".
 
-`write_prop` makes the decision explicit:
+So the answer is never read out of a field and never guessed from a family name: the model is
+**measured on the spot and looked at**. That works for a stock prop, for a model in a fresh
+Workshop download, and for one you just compiled, because the measurement is geometry and the
+look is a render — not a table someone had to fill in.
+
+## Two ways to look
+
+| Tool | Cost | Use |
+|---|---|---|
+| `render_model_views` | instant, offline, no game | the default; renders front/back/left/right/top + an info tile from the parsed VVD/VTX and VMT/VTF |
+| `preview_model` | compile + nav + game launch | when the point is "does the engine draw it" — scale, textures, origin in a real room |
+
+Both use the same camera convention, so a statement measured with one means the same with the
+other.
+
+## Measuring on the spot
+
+```
+read_model_orientation({ model: "props_urban/bench001" })
+render_model_views({ model: "props_urban/bench001" })
+```
+
+For a model that is not stock, pass the archive it arrived in:
+
+```
+render_model_views({ model: "props_mymod/chair", vpk: "addons/1234567.vpk" })
+```
+
+`read_model_orientation` answers the numbers:
+
+- `size` and `footprint` — how much floor it takes;
+- `longAxis` (`x`/`y`/`square`) — which horizontal axis it is long on; a car is long on X, a
+  bench on X, and a ladder reports `square` because its length is vertical;
+- `originToFace.below` — how far the geometry reaches under the origin; that is the lift
+  `write_prop floorZ` applies, so a barrel with `below` 26 sits on the floor at `origin.z =
+  floorZ - 26`;
+- `originToFace.minusX/plusX/minusY/plusY` — how far the origin sits inside each side, so a
+  prop is placed against a wall without arithmetic.
+
+`render_model_views` answers the direction. It returns one image plus the same numbers.
+
+## How to read the sheet
+
+Each tile is an orthographic view. The tile name says where the camera is:
+
+| Tile | Camera | A surface you can see in this tile is the model's |
+|---|---|---|
+| `front` | on -X, looking +X | **-X** side |
+| `back` | on +X, looking -X | **+X** side |
+| `left` | on -Y, looking +Y | **-Y** side |
+| `right` | on +Y, looking -Y | **+Y** side |
+| `top` | above +Z, looking down | plan view: footprint, long axis |
+
+Every tile carries an axis cross at the model origin: **+X red, +Y green, +Z blue**. That cross
+is what makes the picture a fact rather than an impression — it maps a surface on screen to a
+world axis.
+
+The reading rule: find the tile that shows the front of the object (the nose, the seat and
+backrest, the screen, the serving counter). That tile's camera axis is the *opposite* of the
+model's forward. Examples:
+
+- the nose is visible in `back` → the model faces **+X** → `modelForward: "x+"`;
+- the seat and backrest are visible in `right` → the model faces **+Y** → `modelForward: "y+"`;
+- the serving counter is visible in `front` → the model faces **-X** → `modelForward: "x-"`.
+
+If the front is symmetric end to end (a barrel, a crate), the model has no meaningful forward:
+say so and choose any yaw that fits the room.
+
+## Placing with the answer
+
+`write_prop` makes the correction explicit and does the arithmetic:
 
 ```jsonc
 {
   "model": "models/props_urban/bench001.mdl",
   "facing": 270,          // world yaw the front should point at; 0 = +X, 90 = +Y
-  "modelForward": "y+",   // the model's own front axis, from the table below
-  "yawOffset": 0          // per-model correction
+  "modelForward": "y+",   // what the sheet showed
+  "yawOffset": 0,         // a per-model correction, only if the sheet and the room disagree
+  "floorZ": 64            // origin.z = floorZ - mins.z
 }
 ```
 
 The written yaw is `facing - modelForwardYaw + yawOffset`, where `x+`/`y+`/`x-`/`y-` are
-0/90/180/270. `modelYaw()` is the same function the tool uses, and it is unit-tested. Leave
-`facing` out to write `angles` literally; `yawOffset` is added in both modes.
+0/90/180/270. Leave `facing` out to write `angles` literally.
 
-For vertical placement, pass `floorZ`: `write_prop` reads the model's `mins.z` and writes
-`origin.z = floorZ - mins.z`, so the prop rests on the floor instead of sinking into it or
-floating. `read_model_catalog` reports the same hull when choosing a prop before placement.
+`floorZ` uses the model's own `mins.z`, so a prop rests on the floor instead of sinking into it
+or floating: a barrel measured 52 units tall has its origin at the centre and needs 26 units of
+lift, and that difference is what "sinks into the floor" looks like.
 
-## The measured table
+## Recording what you measured
 
-Each row was measured by rendering the model in the engine's preview room with the camera on
-world **-X**, looking toward **+X**, and reading which face is toward the camera: a front means
-the model's forward is `x-`, a back means `x+`, and a side means `y+` or `y-`.
+The sheet is the evidence; a newly measured model is worth one line so the next run does not
+repeat the look. Append it to the table below with the tile that showed the front, not with a
+guess. A family row is not a promise about every model in it — cars in particular mix forward
+axes, so measure the exact `.mdl` you place.
 
-| Model | Family | Front axis | Yaw offset | Evidence |
-|---|---|---|---|---|
-| `models/props_vehicles/cara_95sedan.mdl` | car | `x+` | 0 | preview: the rear (trunk, plate, tail lights) faces the -X camera; the nose points +X |
-| `models/props_urban/bench001.mdl` | bench / chair | `y+` | 0 | preview: side view; backrest at -Y (screen right), seat front at +Y |
-| `models/props_fairgrounds/foodcart.mdl` | food cart | `x-` | 0 | preview: the serving counter and windows face the -X camera; the long sides are ±X |
-| `models/props_vehicles/helicopter_rescue.mdl` | helicopter | `x-` | 0 | preview: cockpit windshield, red/green navigation lights and rotor face the -X camera |
-| `models/props_fairgrounds/arcadegame01.mdl` | arcade cabinet | `x+` | 0 | preview: the plain rear panel faces the -X camera, so the screen side is +X |
-| `models/props_fairgrounds/ferris_wheel_01.mdl` | Ferris wheel | — | 0 | structural: the wheel plane is the orientation, not a nose; yaw turns the plane |
-| `models/props_fairgrounds/concession_sign_01.mdl` | sign | — | 0 | a flat sign: its width is local Y, so keep the plane parallel to the wall (yaw 0/180) |
+| Model | Family | Front axis | Evidence (tile that showed the front) |
+|---|---|---|---|
+| `models/props_vehicles/cara_95sedan.mdl` | car | `x+` | `back` tile: headlights, grille and hood |
+| `models/props_urban/bench001.mdl` | bench / chair | `y+` | `right` tile: seat and backrest; `front`/`back` are side profiles |
+| `models/props_fairgrounds/foodcart.mdl` | food cart | `x-` | `front` tile: serving counter and windows |
+| `models/props_vehicles/helicopter_rescue.mdl` | helicopter | `x-` | `front` tile: cockpit windshield and rotor |
+| `models/props_fairgrounds/arcadegame01.mdl` | arcade cabinet | `x+` | `back` tile: plain rear panel, so the screen is +X |
+| `models/props_fairgrounds/ferris_wheel_01.mdl` | Ferris wheel | — | no nose: the wheel plane is the orientation; yaw turns the plane |
+| `models/props_fairgrounds/concession_sign_01.mdl` | sign | — | flat sign: width is local Y, keep the plane parallel to the wall |
 
-A family row is not a promise about every model in it. Cars in particular mix forward axes;
-measure the exact `.mdl` you place. `read_model_info` names the model, and `preview_model` is
-the look. If one view is ambiguous, use `preview_model` `view: "back"|"left"|"right"`; the
-table was measured from `view: "front"` (the camera on world -X, looking +X).
+The car and the bench were measured twice, by two independent methods: the engine preview room
+(`preview_model`) and the offline sheet. They agree — the car's nose appears in the `back` tile,
+and the bench's backrest sits at `-Y`, which the geometry confirms to the decimal (the top band
+of vertices has a mean Y of `-12.7`), so it appears on the screen right of the `front` tile and
+the seat faces `+Y`. That agreement is why the camera convention above can be trusted; the
+helicopter and food-cart rows are still the earlier in-engine measurements and are worth a
+second look with the sheet before you rely on them for an asymmetric prop.
 
-**A full catalogue is future work**: bounds, `.phy`,
-`$staticprop`, forward axis and confidence for every model. Until it exists, an unlisted model
-is measured on the spot with the four views and its row is appended here; never default to
-`x+` without looking.
+The offline sheet is the default because it is the same answer for a fraction of the cost:
+sub-second in-process versus a compile, a nav and a launch per view.
 
 ## Props on a slope: roll, not pitch
 
@@ -55,7 +127,8 @@ Source `angles` are **pitch yaw roll**. A model whose long axis is local **Y** (
 a handrail, a ramp prop) is tilted along that axis by **roll** (the third number), not pitch.
 For a ramp climbing +Y, positive roll raises the +Y end: `angles "0 0 23"`. Negative roll
 sinks it into the floor. A model long on **X** uses pitch instead. Verify the sign in game:
-the old escalator used `-23`, which tilted it against the 23-degree ramp.
+the old escalator used `-23`, which tilted it against the 23-degree ramp. `read_model_orientation`
+`longAxis` tells you which of the two applies before you place it.
 
 ## Doors are not props
 
@@ -65,10 +138,10 @@ sizes, hinge math and swing clearance are in [`doors.md`](doors.md).
 
 ## Campaign audit rule
 
-A map built before this table can carry 90/180-degree props. Audit by **model family**, not by
-entity: list every instance of the family, compare its yaw with where the front should point,
-and correct the model (or the yaw) once. `write_prop` refuses nothing here; the check is a look
-and the table.
+A map built before a model was measured can carry 90/180-degree props. Audit by **model
+family**, not by entity: list every instance of the family, compare its yaw with where the front
+should point, and correct the model (or the yaw) once. `write_prop` refuses nothing here; the
+check is a look and the table.
 
 Measured in Santa Monica 003 and corrected in `build.mjs`:
 
@@ -88,5 +161,4 @@ Measured in Santa Monica 003 and corrected in `build.mjs`:
   window itself keeps `90/270`, because its width is local X.
 
 The car rows were not changed: `cara_95sedan` is `x+`, so the `90/270` yaws put the parked
-cars along the north-south street, which is correct. The hatchbacks share the road but were
-not measured individually; the family note applies.
+cars along the north-south street, which is correct.

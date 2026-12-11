@@ -106,6 +106,7 @@ const AREAS: Area[] = [
       "Model keyvalues": ["keyvalues"],
       "LODs and bodygroups": ["lods", "bodygroups"],
       "Preview": ["models/preview"],
+      "Facing and size": ["models/modelviews"],
     },
   },
   {

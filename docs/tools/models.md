@@ -1,6 +1,6 @@
 # Models
 
-30 tools: compiled MDL/VVD/VTX/PHY, decompiling and compiling, QC/SMD, collision, animation, LODs and effects.
+32 tools: compiled MDL/VVD/VTX/PHY, decompiling and compiling, QC/SMD, collision, animation, LODs and effects.
 
 Part of the [tool catalogue](README.md). Generated from the registry by `pnpm docs:tools`.
 
@@ -83,3 +83,10 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 | Tool | What it does |
 |---|---|
 | `preview_model` | Returns a real image of a compiled model. |
+
+## Facing and size
+
+| Tool | What it does |
+|---|---|
+| `read_model_orientation` | Numbers that decide how a model is placed, without any claim about direction: hull size, footprint, long horizontal axis, and how far the origin sits from each face (so a prop can be put on a floor or against a wall without arithmetic). |
+| `render_model_views` | Renders a compiled model as a labelled contact sheet: front/back/left/right/top plus an info tile, so the agent can see which way the model faces and how big it is. |

@@ -10,7 +10,12 @@ export default defineConfig({
     // worker process each time, so the notice printed sixteen times and a module-level
     // guard could not see across processes.
     globalSetup: ["./test/support/global-setup.ts"],
-    // No global testTimeout on purpose: the tests that need minutes (compiles) already
-    // declare their own, and raising the default would let a genuine hang look like slowness.
+    // A 5 s default was too tight for a suite that drives the real toolchain: measured on
+    // 11.12.2026, `rules.test.ts` (VMF segmentation) and `livejournal.test.ts` (a sidecar
+    // round trip) each crossed 5 s during a full run and passed in isolation, so the default
+    // was failing tests for the machine's load rather than for their behaviour. 30 s still
+    // fails a genuine hang, and the tests that need minutes (compiles, game launches) keep
+    // declaring their own.
+    testTimeout: 30_000,
   },
 });

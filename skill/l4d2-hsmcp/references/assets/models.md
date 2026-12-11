@@ -27,7 +27,7 @@ browses them. `read_game_content` with an empty pattern pages a whole kind. On a
 stock models by measured hull (`minDimension`/`maxDimension`), `$staticprop`, a `.phy` sibling
 and a material name, then page the result. It reads the MDL header and material table, not the
 vertex data, so a full scan is seconds. The hull is a bound, not a silhouette, and the `.mdl`
-stores no forward axis: `preview_model`/`read_model_facing` is still the facing check.
+stores no forward axis: `render_model_views` is still the facing check.
 
 A name is not a look. `preview_asset` renders the candidate; `read_model_info` returns the
 hull, `.phy`, `$staticprop` flag and sequences of one model when the catalog row is not

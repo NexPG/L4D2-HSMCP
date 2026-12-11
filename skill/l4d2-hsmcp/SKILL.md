@@ -109,13 +109,14 @@ again.
 | VScript `expression expected` at line 1 | Write `.nut` files without a BOM | `references/scripting/vscript.md` |
 | Chat cancellation, damage veto, bot or pickup rules written as `OnGameEvent_*` | The engine calls six named C++ hooks, not game events; register on the right table through a dispatcher | `references/scripting/engine-hooks.md` |
 | A `NetProps` write has no visible effect | Guard a null weapon/player, use the typed accessor and read back; an unknown prop name is a silent no-op | `references/scripting/netprops.md` |
+| A prop faces the wrong way, or sinks/floats | Facing is not stored in a model: `read_model_orientation` for size and origin, `render_model_views` to see the front, then `write_prop facing/modelForward/floorZ` | `references/mapping/model-facing.md` |
 | Campaign vanished from the menu after a killed run | A run hid an addon as `*.vpk.off`. `check_game_state` restores it | `references/testing/game-environment-cleanup.md` |
 | HUD says `NAV ERRORS — Map is unplayable!` while the map plays | The chapter has a CHECKPOINT nav attribute but no checkpoint door/changelevel, or a finale map with no `trigger_finale`. Give it a real end and regenerate nav | `troubleshooting/nav-unplayable.md` |
 | A player is dropped to the main menu when a test starts | Never launch while `left4dead2.exe` runs. The tools refuse unless you pass `replaceRunningGame: true`; they stop only the pid they started | `references/testing/harness.md` |
 | Nothing spawns, `no player`, bots idle | A fixture room has no flow. Use a playable chapter with player start, nav and Director | `troubleshooting/endless-loading.md` |
 | Every bench, car and cart is a ghost; `read_model_info` says `.phy` exists | Write `solid 6` explicitly on `prop_static`; an omitted key compiles to solidity 0. `write_prop` does it, the gate checks `read_static_props.solidity` | `troubleshooting/props-no-collision.md` |
 | A breakable wall does not break, or a wall prop is not breakable | Use `write_breakable` for a `func_breakable` brush; `prop_wall_breakable`/`prop_car_glass` go through `write_point_entity`, not `prop_static` | `references/mapping/entity-families.md` |
-| A prop faces the wall or is 90/180° off | Use `write_prop` `facing` + `modelForward` from the measured table; look at the model with `preview_model` (`view` for the other sides) | `references/mapping/model-facing.md` |
+| A prop faces the wall or is 90/180° off | Look first: `render_model_views` is instant and needs no game, then `write_prop` `facing` + `modelForward`; never assume a family | `references/mapping/model-facing.md` |
 | Official servers work, a friend's local/listen server does not | Check the game's `Network: IP` line; use a Steam lobby, not `connect` to a NAT'd host, and remove `-insecure` | `troubleshooting/local-server-connection.md` |
 | A prop is in Hammer but missing in game; the compile log says `Error! ... Deleted.` | A `prop_static` needs a model compiled with `$staticprop`; `write_prop` `collision: "dynamic"`/`"physics"` or a `$staticprop` model avoids the deletion | `troubleshooting/prop-deleted.md` |
 | Nav generation finishes in 0.1 s and the dump has 0 areas | Use `run_nav_generate(via: "steam")` when the origin is not open floor; a direct launch marks the world origin before the player spawns. Keep the spawn on a flat brush ring; a 2048 1:12 patch gets 1,158 areas through Steam. `func_nav_blocker` only keeps bots off scenery at load, it does not change the generated mesh | `troubleshooting/terrain-nav-empty.md` |
@@ -167,7 +168,7 @@ material; the instructions live in one place.
 
 If the table has no row for the request, use one of the four indexes before guessing:
 
-- **Tools by job:** [`references/tools/index.md`](references/tools/index.md), 336 tools
+- **Tools by job:** [`references/tools/index.md`](references/tools/index.md), 338 tools
   grouped by job; every tool's own description is the argument reference.
 - **Symptom or error:** the mistakes table above, then `troubleshooting/` and the
   `troubleshooting/` row in the reference map.
@@ -235,7 +236,7 @@ invent a workflow from memory.
 | `references/mapping/editor-and-fgd.md` | Hammer++, Tools++ flags, FGD edits and what not to ship |
 | `references/mapping/model-authoring.md` | QC/SMD/DMX, `studiomdl`, physics, viewmodels and player models |
 | `references/mapping/model-decompile.md` | turning a `.mdl` back into QC/SMDs, and what autolayers, IK rules, weight lists and a recompile cannot restore |
-| `references/mapping/model-facing.md` | which way a model faces, how it tilts on a slope, `write_prop` `facing`/`modelForward`, and the measured table |
+| `references/mapping/model-facing.md` | measuring a model's facing and size on the spot (`render_model_views`, `read_model_orientation`), how to read the tiles, slope tilt and the measured examples |
 | `references/mapping/doors.md` | door models and sizes, hinge origin, opening fit and swing clearance |
 | `references/mapping/engine-limits.md` | the ceilings a map must fit, and where the full table and each specific rule live |
 | `references/mapping/gltf-import.md` | glTF/GLB → SMD: the axis, bind-pose and UV conventions, and what is not exported |

@@ -22,6 +22,7 @@ import { gameDataTools } from "./packages/typescript/tools/gamedata.js";
 import { archiveTools } from "./packages/typescript/tools/archive.js";
 import { addonBinaryTools } from "./packages/typescript/tools/binaries.js";
 import { materialSetTools } from "./textures/typescript/tools/materialset.js";
+import { modelViewTools } from "./models/typescript/tools/modelviews.js";
 import { lumpPatchTools } from "./maps/typescript/tools/lumppatch.js";
 import { manifestTools } from "./packages/typescript/tools/manifests.js";
 import { workshopTools } from "./packages/typescript/tools/workshop.js";
@@ -258,6 +259,7 @@ export const allTools: AnyToolDef[] = [
   ...qcTools,
   ...modelCheckTools,
   ...modelCollisionTools,
+  ...modelViewTools,
   ...modelAnimationTools,
   ...modelSkeletonTools,
   ...vtaTools,

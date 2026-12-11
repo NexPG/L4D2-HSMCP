@@ -9,7 +9,7 @@
  * a `.phy` sibling and a material name.
  *
  * The hull is the model's bound, not its visual silhouette, and the `.mdl` stores no forward
- * axis. Facing is a separate, measured problem: `preview_model` or `read_model_facing`.
+ * axis. Facing is a separate, measured problem: `render_model_views`.
  */
 import { z } from "zod";
 import { defineTool } from "../../../core/typescript/mcp/registry.js";
@@ -63,7 +63,7 @@ export const readModelCatalogTool = defineTool({
     "between 96 and 160 units, which have collision, which can be a `prop_static`. Reads the " +
     "`pak01_dir.vpk` header and material table without the `.vvd`/`.vtx`; no game launch. The " +
     "hull is a bound, not a silhouette, and the `.mdl` stores no forward axis: use " +
-    "`preview_model` or `read_model_facing` for facing. `pattern` is a substring or a " +
+    "`render_model_views` for facing. `pattern` is a substring or a " +
     "`*`/`?` wildcard over the path; empty means every stock model.",
   realm: "map",
   inputSchema: {
@@ -228,7 +228,7 @@ export const readModelCatalogTool = defineTool({
       warnings,
       note:
         "Bounds are the MDL hull, not a silhouette. The .mdl stores no forward axis: use " +
-        "`preview_model` or `read_model_facing` for facing. `staticProp` is the header flag " +
+        "`render_model_views` for facing. `staticProp` is the header flag " +
         "vbsp requires before a `prop_static`; `hasPhysics` is the .phy beside the model.",
     };
   },

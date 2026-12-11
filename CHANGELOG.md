@@ -5,6 +5,25 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.341-alpha - 2026-12-11
+
+- **A model can be measured on the spot.** A compiled `.mdl` stores bounds, not a facing, so
+  every previous answer was "open HLMV and look". `render_model_views` renders a labelled
+  contact sheet — front/back/left/right/top plus an info tile — from the parsed VVD/VTX
+  geometry and VMT/VTF textures, in process: no HLMV, no compile, no game, no Python. Each
+  tile names the camera axis and carries an axis cross at the origin (+X red, +Y green,
+  +Z blue). `read_model_orientation` returns the numbers that decide placement: hull,
+  footprint, long horizontal axis and the origin's distance to each face.
+- **It works for a model that just arrived.** `vpk` mounts an add-on archive in front of the
+  game, and `chainContent` reads the first source that has the path, so a reskin's VMT/VTF
+  wins exactly as it does in the engine.
+- **The convention was checked twice.** The offline sheet agrees with the engine preview room
+  on `cara_95sedan` (`x+`) and `bench001` (`y+`); the skill page records the tile that showed
+  the front, not a family guess.
+- `model-facing.md` is rewritten around "measure, look, then place", with the reading rule for
+  each tile and `write_prop facing/modelForward/floorZ`.
+- Tool count: 338.
+
 ## 0.0.340-alpha - 2026-11-29
 
 - **CI is green again.** Five tests added during the study called the Python sidecar or a
