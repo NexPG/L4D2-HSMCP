@@ -11,6 +11,7 @@ import {
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import { parseNavDump } from "../bsp/navdump.js";
+import { readNavHeader } from "../bsp/nav.js";
 import {
   offlineNavTrouble,
   parseNavAnalysis,
@@ -49,14 +50,16 @@ export const navTroubleReport = defineTool({
   name: "nav_trouble_report",
   description:
     "Runs Left 4 Dead 2's own `nav_trouble_report` in the engine and returns its checks as " +
-    "structured findings, or analyses a `<map>_nav.txt` dump offline. The engine's report " +
-    "is the authority: it selects the offending areas (orphans, missing Finale/Checkpoint/" +
-    "Battlefield attributes, overlaps, corner-to-corner connections, climbs) and this tool " +
-    "then asks the engine to dump the selected areas' centres, so a failure comes back with " +
-    "coordinates instead of a count. That is the difference between '3 areas are missing " +
-    "FINALE' and the three places to fix. Offline mode only claims what the dump supports: " +
-    "goal areas, orphans and the escape route. Give exactly one of `map` or `dump`. " +
-    "Live mode is long-running and guarded.",
+    "structured findings, or analyses a `<map>_nav.txt` dump offline. When the engine's " +
+    "asynchronous nav analysis has finished, its report is the authority: it selects the " +
+    "offending areas (orphans, missing Finale/Checkpoint/Battlefield attributes, overlaps, " +
+    "corner-to-corner connections, climbs) and this tool then asks the engine to dump the " +
+    "selected areas' centres, so a failure comes back with coordinates instead of a count. " +
+    "That is the difference between '3 areas are missing FINALE' and the three places to fix. " +
+    "When the analysis did not finish (the usual case in the harness, which reports during the " +
+    "intro), every count is advisory: the tool returns `warn`, drops the failures and keeps the " +
+    "raw lines. Offline mode only claims what the dump supports: goal areas, orphans and the " +
+    "escape route. Give exactly one of `map` or `dump`. Live mode is long-running and guarded.",
   realm: "local",
   guarded: true,
   inputSchema: {
@@ -205,10 +208,10 @@ export const navTroubleReport = defineTool({
       [
         "sv_cheats 1",
         "nav_edit 1",
-        // The trouble checks test reachability, so the mesh has to be analysed first. Without
-        // `nav_analyze` the engine has no reachability data and the orphan check selects the
-        // whole mesh (537 areas on a 537-area map); the checks then look catastrophic while
-        // the offline dump reports zero orphans.
+        // Ask the engine to analyse the mesh. It is asynchronous and normally completes during
+        // the intro; the report below is issued in the same frame, so the percentage proves
+        // whether the checks saw reachability data. A report from before the analysis is
+        // advisory, not a verdict.
         "nav_analyze",
         `nav_trouble_report${check}`,
         // The command selects what it found. L4D2 has no `nav_dump_selected_set_positions`
@@ -265,7 +268,20 @@ export const navTroubleReport = defineTool({
     // The engine's reachability analysis is asynchronous and runs during the intro. When it is
     // still at 0%, the orphan check selects the whole mesh; that is a missing analysis, not a
     // mesh of orphans. Do not turn it into a gate failure.
-    const analysis = parseNavAnalysis(log);
+    const analysis = parseNavAnalysis(log, true);
+    const stagedNav = join(mapsDir, `${map}.nav`);
+    const areaCount = existsSync(stagedNav) ? readNavHeader(stagedNav).areaCount : null;
+    if (
+      areaCount !== null &&
+      report.failures.some(
+        (failure) => /^orphan$/i.test(failure.name) && failure.areas === areaCount,
+      )
+    ) {
+      // The whole mesh was selected. That is the no-analysis signature even when the engine
+      // printed its DONE line: no count from this run can fail a build.
+      analysis.incomplete = true;
+      analysis.wholeMesh = true;
+    }
     const analysisWarning = reconcileNavAnalysis(report, analysis);
 
     // `nav_save_selected` names its output itself. Rather than guess, take every .txt that

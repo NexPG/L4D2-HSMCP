@@ -227,6 +227,7 @@ describe("write_finale_setup", () => {
     expect(key(path, result.finaleId, "type")).toBe("2");
     expect(key(path, result.finaleId, "StartDisabled")).toBe("1");
     expect(key(path, result.finaleId, "ScriptFile")).toBe("finale_mycampaign");
+    expect(key(path, result.finaleId, "model")).toBe("models/props_unique/generator_switch_01.mdl");
     expect(result.escapeIds).toHaveLength(4);
     expect(key(path, result.escapeIds[0]!, "Order")).toBe("1");
   });

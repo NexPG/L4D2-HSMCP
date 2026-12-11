@@ -773,7 +773,13 @@ export const writeFinaleSetupTool = defineTool({
     type: z.enum(["standard", "gauntlet", "custom", "scavenge"]),
     origin: VEC3,
     angles: VEC3.default([0, 0, 0]),
-    model: z.string().optional().describe("Finale model; the FGD default is the radio."),
+    model: z
+      .string()
+      .optional()
+      .describe(
+        "Finale model. Default `models/props_unique/generator_switch_01.mdl`: the FGD says the " +
+          "radio, but `german_radio.mdl` is not installed in L4D2.",
+      ),
     scriptFile: z.string().optional().describe("Custom finale script name, without .nut."),
     startDisabled: z.boolean().optional().describe("Defaults to true for a custom finale."),
     versusTravelCompletion: z.number().min(0).max(1).default(0.2),
@@ -802,6 +808,12 @@ export const writeFinaleSetupTool = defineTool({
     const typeNumber = FINALE_TYPES[args.type];
     const startDisabled =
       args.startDisabled ?? args.type === "custom";
+    if (startDisabled) {
+      warnings.push(
+        "the trigger starts disabled: wire `Enable` or `ForceFinaleStart` from a button, " +
+          "trigger or logic_relay, or the finale cannot start",
+      );
+    }
     if (args.type === "custom" && !args.scriptFile) {
       throw new Error(
         "a custom finale needs scriptFile; without one the trigger starts nothing",
@@ -826,7 +838,10 @@ export const writeFinaleSetupTool = defineTool({
       targetname: args.targetname ?? "trigger_finale",
       type: String(typeNumber),
       VersusTravelCompletion: String(args.versusTravelCompletion ?? 0.2),
-      ...(args.model !== undefined ? { model: args.model } : {}),
+      // The FGD default is the radio, but `models/props_misc/german_radio.mdl` is not installed
+      // in L4D2; a shipped switch that exists is better than a default vbsp strips. Without a
+      // `model` vbsp prints `trigger_finale ... missing modelname`.
+      model: args.model ?? "models/props_unique/generator_switch_01.mdl",
       ...(args.scriptFile !== undefined ? { ScriptFile: args.scriptFile } : {}),
       ...(startDisabled ? { StartDisabled: "1" } : {}),
       ...(args.isSacrificeFinale === true ? { IsSacrificeFinale: "1" } : {}),

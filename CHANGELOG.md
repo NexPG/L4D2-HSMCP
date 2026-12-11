@@ -5,6 +5,25 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.353-alpha - 2026-12-11
+
+- **A live nav report from a stalled analysis is advisory, not a verdict.** `nav_analyze` is
+  asynchronous and the report is issued in the same frame; the engine then selects the whole
+  mesh (`Orphan check found 537 areas` on 537) and every count swings with the frame —
+  `Missing Finale` went from pass to 230 on identical geometry. The tool now recognises an
+  analysis that did not finish (no `DONE` line, a percentage below 100, or an Orphan count equal
+  to the nav's area count), drops all live failures and the selection, keeps the raw checks, and
+  returns `warn`. The gate accepts it; the offline `read_nav_dump` and `nav_reachable` are the
+  stable oracle, and the selected sets need a human `nav_edit` pass.
+- **A finale trigger gets its model.** `write_finale_setup` omitted `model` when the caller did
+  not pass one; vbsp printed `trigger_finale ... missing modelname` and the map shipped a
+  trigger with nothing to look at. It now writes a stock model
+  (`models/props_misc/german_radio.mdl` is the FGD default but is not installed in L4D2;
+  `models/props_unique/generator_switch_01.mdl` is), overridable.
+- **A disabled finale says how to start.** When the trigger starts disabled (the custom
+  default), the tool says to wire `Enable` or `ForceFinaleStart` from a button, trigger or
+  `logic_relay`; the warning is in the reply, not only in `check_finale`.
+
 ## 0.0.352-alpha - 2026-12-11
 
 The second cold run finished both chapters and exposed six product defects. This closes the ones

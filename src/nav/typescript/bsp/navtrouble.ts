@@ -59,6 +59,8 @@ export interface NavAnalysisState {
   percent: number | null;
   /** The report ran before the analysis reached 100%, so it had no reachability data. */
   incomplete: boolean;
+  /** The orphan check selected every area of the mesh; no count from that run is usable. */
+  wholeMesh?: boolean;
 }
 
 /**
@@ -67,23 +69,32 @@ export interface NavAnalysisState {
  * `nav_analyze` is asynchronous: the config returns, the engine keeps analysing, and a
  * `nav_trouble_report` issued in the same frame has no reachability data. The orphan check
  * then selects the whole mesh -- `Orphan check found 537 areas` on a 537-area map -- while
- * the offline dump finds none. A percentage below 100 is the evidence for that, and the last
- * one in the log is the state at the moment the report ran.
+ * the offline dump finds none. A percentage below 100 with no `DONE` line -- or no analysis
+ * output at all when one was requested -- is the evidence for that; the last percentage in the
+ * log is the state at the moment the report ran.
  */
-export function parseNavAnalysis(text: string): NavAnalysisState {
+export function parseNavAnalysis(text: string, requested = false): NavAnalysisState {
   const matches = [...text.matchAll(ANALYSIS)];
   const last = matches.at(-1);
   const percent = last === undefined ? null : Number.parseInt(last[1]!, 10);
-  return { percent, incomplete: percent !== null && percent < 100 };
+  // The engine prints `... 1%` and then `...DONE` when the analysis finishes; the percentage
+  // is a progress bar that does not reach 100 before the DONE line. A finished analysis is
+  // complete whatever the last number said. When `nav_analyze` was requested and nothing
+  // came back, the report had no analysis to read either -- unknown, not a pass.
+  const done = /Custom game-specific analysis\.\.\.\s*DONE/i.test(text);
+  const incomplete = !done && requested && (percent === null || percent < 100);
+  return { percent, incomplete };
 }
 
 /**
- * Drops the orphan failure a missing analysis invents, and returns the warning to report.
+ * Turns a report issued before the analysis finished into an advisory, not a verdict.
  *
- * Only the orphan check needs reachability; the others do not. So the incomplete analysis
- * removes an `Orphan` failure wherever it appears and keeps every other failure, because a
- * real `Missing Finale` next to a bogus orphan must still stop the gate. The selection is the
- * whole mesh, so its coordinates are cleared too. Returns null when there is nothing to say.
+ * Every trouble check reads the mesh's reachability, directly or through flow. At 1% the
+ * engine selects the whole mesh and the counts swing with the frame the report landed on --
+ * `Missing Finale` went from pass to 230 on the same geometry. None of those numbers can
+ * fail a build. Keep the raw checks for a human, discard the failures, and return `warn` with
+ * the warning; the offline dump and `nav_reachable` are the stable oracle. Returns null when
+ * the analysis completed (or never printed, when the tool has no evidence either way).
  */
 export function reconcileNavAnalysis(
   report: NavTroubleReport,
@@ -94,17 +105,20 @@ export function reconcileNavAnalysis(
     severity: "warning",
     rule: "nav-analysis-incomplete",
     message:
-      `the engine's custom nav analysis reached ${analysis.percent ?? 0}%; the orphan check ` +
-      "had no reachability data and selected the whole mesh. Its count is discarded; the other " +
-      "live checks are still valid, and the offline dump is the orphan oracle.",
+      `the engine's custom nav analysis did not finish (last line ${analysis.percent ?? "?"}%); ` +
+      "every live count is advisory and has been dropped. Use the offline `read_nav_dump` and " +
+      "`nav_reachable` for the verdict, and a human `nav_edit` pass for the selected sets.",
   };
-  const hadOrphan = report.failures.some((failure) => /^orphan$/i.test(failure.name));
-  if (!hadOrphan) return warning;
-  report.failures = report.failures.filter((failure) => !/^orphan$/i.test(failure.name));
+  if (report.failures.length === 0) return warning;
+  if (analysis.wholeMesh) {
+    warning.message =
+      "the orphan check selected every area of the mesh; the live counts are advisory and " +
+      "have been dropped. Use the offline `read_nav_dump` and `nav_reachable` for the verdict.";
+  }
+  report.failures = [];
   report.selectedAreas = null;
   report.selectedPoints = [];
-  report.verdict =
-    report.checks.length === 0 ? "unknown" : report.failures.length > 0 ? "fail" : "warn";
+  report.verdict = report.checks.length === 0 ? "unknown" : "warn";
   return warning;
 }
 

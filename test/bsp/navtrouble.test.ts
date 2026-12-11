@@ -160,14 +160,24 @@ describe("parseNavAnalysis", () => {
   });
 
   it("calls a report issued at 0% incomplete", () => {
-    expect(parseNavAnalysis("Custom game-specific analysis... 0%")).toEqual({
+    expect(parseNavAnalysis("Custom game-specific analysis... 0%", true)).toEqual({
       percent: 0,
       incomplete: true,
     });
   });
 
-  it("does not invent an analysis when the engine never printed one", () => {
-    expect(parseNavAnalysis("Unknown command \"nav_analyze\"")).toEqual({
+  it("treats the DONE line as a finished analysis even when the bar says 1%", () => {
+    expect(
+      parseNavAnalysis("Custom game-specific analysis... 1%\nCustom game-specific analysis...DONE"),
+    ).toEqual({ percent: 1, incomplete: false });
+  });
+
+  it("treats a requested analysis with no output as unfinished, not a pass", () => {
+    expect(parseNavAnalysis("Unknown command \"nav_analyze\"", true)).toEqual({
+      percent: null,
+      incomplete: true,
+    });
+    expect(parseNavAnalysis("Unknown command \"nav_analyze\"", false)).toEqual({
       percent: null,
       incomplete: false,
     });
@@ -184,14 +194,28 @@ describe("reconcileNavAnalysis", () => {
     expect(report.verdict).toBe("warn");
   });
 
-  it("drops the bogus orphan and keeps a real failure next to it", () => {
+  it("drops every count and downgrades to warn while the analysis is unfinished", () => {
     const report = parseNavTrouble(
-      "Orphan check found 537 areas\nMissing Finale check found 2 areas",
+      "Orphan check found 537 areas\nMissing Finale check found 230 areas\nMissing Checkpoint check found 242 areas",
     );
-    const warning = reconcileNavAnalysis(report, { percent: 0, incomplete: true });
-    expect(warning).not.toBeNull();
-    expect(report.failures.map((f) => f.name)).toEqual(["Missing Finale"]);
-    expect(report.verdict).toBe("fail");
+    const warning = reconcileNavAnalysis(report, { percent: 1, incomplete: true });
+    expect(warning?.rule).toBe("nav-analysis-incomplete");
+    expect(report.failures).toEqual([]);
+    expect(report.selectedAreas).toBeNull();
+    expect(report.verdict).toBe("warn");
+    // The raw engine lines survive for a human.
+    expect(report.checks.map((c) => c.name)).toContain("Missing Finale");
+  });
+
+  it("names a whole-mesh selection even when DONE was printed", () => {
+    const report = parseNavTrouble("Orphan check found 537 areas");
+    const warning = reconcileNavAnalysis(report, {
+      percent: null,
+      incomplete: true,
+      wholeMesh: true,
+    });
+    expect(warning?.message).toContain("every area");
+    expect(report.failures).toEqual([]);
   });
 
   it("changes nothing after a completed analysis", () => {
