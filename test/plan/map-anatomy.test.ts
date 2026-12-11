@@ -31,4 +31,14 @@ describe("read_map_anatomy", () => {
     expect(report.architecture.propStatic).toBeGreaterThan(1_000);
     expect(report.world.margin.east).toBeGreaterThan(1_000);
   });
+
+  it.skipIf(!present)("passes an official chapter against the corpus minima", async () => {
+    const report = (await mapAnatomyTool.handler(
+      { path: hotel, samples: 200, corpus: true } as never,
+      ctx as never,
+    )) as { corpus: { ok: boolean; findings: unknown[] } | null };
+    expect(report.corpus).not.toBeNull();
+    expect(report.corpus!.findings).toEqual([]);
+    expect(report.corpus!.ok).toBe(true);
+  });
 });

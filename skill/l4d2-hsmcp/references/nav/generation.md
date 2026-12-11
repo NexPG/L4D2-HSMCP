@@ -108,6 +108,12 @@ areas (`nav_trouble_report` named the centres), and a waist-high kitchen counter
 more. After the slabs and wedges both chapters' live `nav_trouble_report` passed with no
 findings.
 
+`write_boundary`'s `clip` boxes are **playerclip**: a perimeter wall stops the survivor, not the
+generator, and the ground outside it becomes an island. To keep the margin out of the mesh, make
+the clip a `TOOLS/TOOLSCLIP` slab less than 72 u above that ground, or give it a steeper-than-walk
+slope. A `func_occluder` is a thin slab too: a room-sized occluder volume is solid for nav and
+blocks the storey above it.
+
 ## The spawn is the nav area, not `info_player_start`
 
 A `func_nav_attribute_region` with PLAYER_START (the flags are in

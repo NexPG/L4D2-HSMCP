@@ -57,7 +57,9 @@ campaign done is [`campaign-ready.md`](campaign-ready.md).
       brush; `spawnflags 2` is decoration only.
 - [ ] `read_static_props.solidity`: a solid prop is `solid 6`; an omitted key compiles to 0.
 - [ ] `read_model_info.staticProp` / `read_vmf_lint` `prop-static-not-static-prop`: a
-      `prop_static` needs a `$staticprop` model, or vbsp deletes it and exits 0.
+      `prop_static` needs a `$staticprop` model, or vbsp deletes it and exits 0. The flag is necessary,
+not sufficient: some flagged models are still dynamic-only, so read the compile's
+`vbsp-deleted-prop` findings.
 - [ ] `check_map_assets(bsp, vmf)` returns no errors: missing or loose assets, props without
       `.phy` and props compiled with `solid 0` are all in one ranked fix list, not spread
       across three reports.
@@ -84,6 +86,10 @@ campaign done is [`campaign-ready.md`](campaign-ready.md).
 - [ ] The gate's `audit` stage: item spawners against the ~150 budget, displacement count,
       the four atmosphere controllers, and duplicated targetnames (a shared name fires an
       output at every copy; a warning, not a failure).
+- [ ] `read_map_anatomy(corpus: true)` returns `corpus.ok: true`: at or above the minimum of
+      the 55 official chapters for nav areas, height bands, rooms, hidden world margin,
+      displacements, props and brush models. Below a minimum is not a style choice; no stock
+      chapter is that low. The table is [`../reference/l4d2-official-anatomy.md`](../../../docs/reference/l4d2-official-anatomy.md).
 - [ ] `run_map_test` with the exact nav-generated BSP/nav pair; screenshot per requested
       mechanic. `NAV ERRORS` or `Map is unplayable` in the log fails the run.
 - [ ] `check_campaign(vpk: ...)` reads the installed archive.

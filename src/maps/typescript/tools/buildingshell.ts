@@ -80,7 +80,7 @@ export const writeBuildingShellTool = defineTool({
       .array(
         z.object({
           side: SIDE,
-          floor: z.number().int().min(0).default(0),
+          floor: z.number().int().min(1).default(1).describe("Storey number; the ground storey is 1."),
           offset: z.number().default(0).describe("Along the side from its centre."),
           width: z.number().positive().default(96),
           height: z.number().positive().default(112),
@@ -144,14 +144,15 @@ export const writeBuildingShellTool = defineTool({
     const walls: SolidSpec[] = [];
 
     for (const door of doors) {
-      if (door.floor >= args.floors) warnings.push(`door on floor ${door.floor} is above the roof; skipped`);
+      if (door.floor > args.floors) warnings.push(`door on storey ${door.floor} is above the roof; skipped`);
       if (door.height >= floorHeight) warnings.push(`door on ${door.side} F${door.floor} is as tall as the storey; no lintel`);
     }
 
     for (let floor = 0; floor < args.floors; floor += 1) {
+      const level = floor + 1;
       const z0 = args.baseZ + floor * floorHeight;
       const z1 = z0 + floorHeight;
-      const openings = doors.filter((door) => door.floor === floor);
+      const openings = doors.filter((door) => door.floor === level);
       const runs = (side: Side, a0: number, a1: number) => {
         const sideDoors = openings.filter((door) => door.side === side).sort((a, b) => a.offset - b.offset);
         const cuts = sideDoors

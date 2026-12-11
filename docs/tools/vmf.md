@@ -62,7 +62,7 @@ Part of the [tool catalogue](README.md). Generated from the registry by `pnpm do
 | `move_vertices` | Moves named corners of one brush: Hammer's vertex manipulation tool. |
 | `read_vmf_solids` | Rebuilds every brush of a .vmf from its planes and checks that it is a closed convex volume. |
 | `transform_solids` | Moves, turns, scales or mirrors brushes that are already in a .vmf. |
-| `write_boundary` | Writes a chapter's boundary in one pass: env_fog_controller (start/end/farz/colour), a sky_camera, areaportals and occluders, playerclip volumes (world brushes with the TOOLS/TOOLSPLAYERCLIP texture) and trigger_hurt volumes. |
+| `write_boundary` | Writes a chapter's boundary in one pass: env_fog_controller (start/end/farz/colour), a sky_camera, areaportals and occluders, playerclip volumes (world brushes with the TOOLS/TOOLSCLIP texture) and trigger_hurt volumes. |
 | `write_building_shell` | Builds a storeyed building shell: a ground slab, perimeter walls per floor with door openings and lintels, a slab above every floor with stair openings cut out, and a roof. |
 | `write_terrain_profile` | Imports a plan's terrain heightfield: a cols×rows grid of cells, each split into two triangular prisms, sharing a flat bottom so the surface is exact at every corner and the patch seals. |
 | `write_vmf_fitting` | Builds the things a room is finished with -- a door casing, a counter, skirting or a cornice -- as the several brushes each of them actually is. |

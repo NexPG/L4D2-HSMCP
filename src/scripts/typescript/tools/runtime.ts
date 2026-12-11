@@ -203,10 +203,12 @@ export const runNavGenerate = defineTool({
       .enum(["direct", "steam"])
       .optional()
       .describe(
-        "`direct` starts left4dead2.exe with -insecure; the cfg marks the world origin because " +
-          "no player exists yet, so maps whose origin is not open floor need `steam`. `steam` " +
-          "launches app 550 and retries `setpos` + `nav_mark_walkable` + `nav_generate` through " +
-          "the client console after the host has spawned.",
+        "`direct` starts left4dead2.exe with -insecure and is the fast, tested path; its cfg " +
+          "marks the world origin because no player exists yet, so a spawn on solid geometry " +
+          "can produce 0 areas. `steam` launches app 550 and retries `setpos` + " +
+          "`nav_mark_walkable` + `nav_generate` through the client console after the host has " +
+          "spawned; it has hung after the map loaded for 420-900 s, so timebox it to ~90 s " +
+          "after the unfreeze and retry direct.",
       ),
     navSlopeLimit: z
       .number()

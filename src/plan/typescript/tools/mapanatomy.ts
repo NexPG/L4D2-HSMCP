@@ -332,6 +332,106 @@ export function mapAnatomy(bsp: string, nav: string, samples = 1200) {
   };
 }
 
+/**
+ * The floor of the official corpus, measured across 55 chapters.
+ *
+ * These are **minima**, not medians: a chapter below one of them is doing something no stock
+ * L4D2 chapter does. That makes it a bar a build can be held to without chasing a median that
+ * describes a different size of map. The numbers are from
+ * `docs/reference/l4d2-official-anatomy.md`; update both together.
+ */
+const CORPUS_MINIMA = {
+  navAreas: 1_045,
+  heightBands: 7,
+  rooms: 12,
+  hiddenMarginPct: 19,
+  displacements: 1,
+  props: 193,
+  brushModels: 45,
+} as const;
+
+function corpusCheck(report: ReturnType<typeof mapAnatomy>): {
+  ok: boolean;
+  findings: Array<{ metric: string; value: number; minimum: number; message: string }>;
+} {
+  const nav = report.nav as {
+    areas: number;
+    bands: unknown[];
+    rooms: { count: number };
+    vertical: { upEdges: number; downEdges: number };
+    bounds: { minX: number; maxX: number; minY: number; maxY: number };
+  };
+  const architecture = report.architecture as {
+    brushModels: number;
+    propStatic: number;
+    propDynamic: number;
+    propPhysics: number;
+  };
+  const world = report.world;
+  const worldW = Math.max(1, world.maxs[0]! - world.mins[0]!);
+  const worldD = Math.max(1, world.maxs[1]! - world.mins[1]!);
+  const navW = Math.max(0, nav.bounds.maxX - nav.bounds.minX);
+  const navD = Math.max(0, nav.bounds.maxY - nav.bounds.minY);
+  const hidden = Math.round((1 - (navW * navD) / (worldW * worldD)) * 100);
+  const props = architecture.propStatic + architecture.propDynamic + architecture.propPhysics;
+
+  const findings: Array<{ metric: string; value: number; minimum: number; message: string }> = [];
+  const below = (metric: string, value: number, minimum: number, text: string) => {
+    if (value < minimum) findings.push({ metric, value, minimum, message: text });
+  };
+  below(
+    "navAreas",
+    nav.areas,
+    CORPUS_MINIMA.navAreas,
+    `${nav.areas} nav areas; the smallest official chapter has ${CORPUS_MINIMA.navAreas}`,
+  );
+  below(
+    "heightBands",
+    nav.bands.length,
+    CORPUS_MINIMA.heightBands,
+    `${nav.bands.length} 64-u height bands; every official chapter has at least ${CORPUS_MINIMA.heightBands}`,
+  );
+  below(
+    "rooms",
+    nav.rooms.count,
+    CORPUS_MINIMA.rooms,
+    `${nav.rooms.count} rooms; the smallest official chapter has ${CORPUS_MINIMA.rooms}`,
+  );
+  below(
+    "hiddenMarginPct",
+    hidden,
+    CORPUS_MINIMA.hiddenMarginPct,
+    `${hidden}% of the world box is hidden beyond the nav; the tightest official chapter hides ${CORPUS_MINIMA.hiddenMarginPct}%`,
+  );
+  below(
+    "displacements",
+    report.terrain.displacements,
+    CORPUS_MINIMA.displacements,
+    `${report.terrain.displacements} displacement patches; every official chapter has at least one`,
+  );
+  below(
+    "props",
+    props,
+    CORPUS_MINIMA.props,
+    `${props} static/dynamic/physics props; the sparsest official chapter has ${CORPUS_MINIMA.props}`,
+  );
+  below(
+    "brushModels",
+    architecture.brushModels,
+    CORPUS_MINIMA.brushModels,
+    `${architecture.brushModels} brush models; the sparsest official chapter has ${CORPUS_MINIMA.brushModels}`,
+  );
+  if (nav.vertical.upEdges < 1 || nav.vertical.downEdges < 1) {
+    findings.push({
+      metric: "verticalEdges",
+      value: nav.vertical.upEdges + nav.vertical.downEdges,
+      minimum: 2,
+      message: `nav changes height ${nav.vertical.upEdges}x up and ${nav.vertical.downEdges}x down; every official chapter has both`,
+    });
+  }
+  return { ok: findings.length === 0, findings };
+}
+
 export const mapAnatomyTool = defineTool({
   name: "read_map_anatomy",
   description:
@@ -339,13 +439,22 @@ export const mapAnatomyTool = defineTool({
     "playable nav and its hidden margin, 64 u height bands, rooms split at height steps, vertical " +
     "nav edges, headroom by a ray per sampled area, the detail-brush layer (CONTENTS_DETAIL) that " +
     "vbsp strips from the entity lump, props by family, boundary entities, fog/sun/sky, materials " +
-    "and vis. Point it at an official map to learn from it, or at our own to audit it. It cannot " +
+    "and vis. Point it at an official map to learn from it, or at our own to audit it. With " +
+    "`corpus: true` it also holds the chapter to the minimum of the 55 official chapters (nav " +
+    "areas, height bands, rooms, hidden margin, displacements, props, brush models). It cannot " +
     "name a prefab (func_instance is collapsed), the original brush grouping or the intent.",
   realm: "map",
   inputSchema: {
     path: z.string().describe("Path to the .bsp, absolute or relative to the repo root."),
     nav: z.string().optional().describe("Path to the .nav; defaults to the .bsp beside it."),
     samples: z.number().int().min(64).max(8000).default(1200).describe("Headroom ray samples."),
+    corpus: z
+      .boolean()
+      .default(false)
+      .describe(
+        "Also compare the chapter to the minima of the 55 official chapters: nav areas, height " +
+          "bands, rooms, hidden world margin, displacements, props and brush models.",
+      ),
   },
   outputSchema: {
     map: z.string(),
@@ -364,6 +473,19 @@ export const mapAnatomyTool = defineTool({
     terrain: z.record(z.string(), z.unknown()),
     vis: z.object({ clusters: z.number().nullable(), leaves: z.number(), avgPvsBytes: z.number().nullable() }),
     materials: z.array(z.tuple([z.string(), z.object({ count: z.number(), faces: z.number() })])),
+    corpus: z
+      .object({
+        ok: z.boolean(),
+        findings: z.array(
+          z.object({
+            metric: z.string(),
+            value: z.number(),
+            minimum: z.number(),
+            message: z.string(),
+          }),
+        ),
+      })
+      .nullable(),
     note: z.string(),
   },
   handler: async (args, ctx) => {
@@ -376,6 +498,7 @@ export const mapAnatomyTool = defineTool({
     const report = mapAnatomy(bsp, nav, args.samples ?? 1200);
     return {
       ...report,
+      corpus: args.corpus ? corpusCheck(report) : null,
       note:
         "The world box is not the playable area: the corpus median hides 77% of it. Detail " +
         "brushes are counted by CONTENTS_DETAIL, but the func_detail entity is gone. Headroom is " +

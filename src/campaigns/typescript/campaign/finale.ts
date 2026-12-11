@@ -359,18 +359,6 @@ export function checkFinale(input: FinaleInput): FinaleReport {
           "changelevel can send the survivors back to the previous chapter",
       );
     }
-    for (const arrival of arrivals) {
-      const target = arrival.keyvalues.find(([key]) => key.toLowerCase() === "map")?.[1]?.trim();
-      if (target && target.toLowerCase() === input.map.toLowerCase()) {
-        add(
-          "warning",
-          "finale-arrival-self",
-          `info_changelevel names ${input.map} itself; the disabled arrival marker should ` +
-            "name the previous chapter, not this one",
-          triggerName,
-        );
-      }
-    }
   }
 
   const disabled = (intKey(trigger, "StartDisabled", 0) & 1) !== 0;

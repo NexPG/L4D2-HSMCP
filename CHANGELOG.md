@@ -5,6 +5,35 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.354-alpha - 2026-12-11
+
+The third cold run built and packed a campaign, and its friction named the next layer of
+tooling. This closes the ones that are conventions, not taste.
+
+- **`write_building_shell` door floors are storey numbers, 1-based.** `floor: 2` on a two-storey
+  building cut the roof; the loop was 0-based while plan levels and `stairOpenings` are 1-based.
+  The tool, the schema and the warning now say storey 1 = ground.
+- **The arrival `info_changelevel` names this map, as stock does.** `check_finale` gained and now
+  loses a `finale-arrival-self` warning: `c1m2_streets` and `c5m2_park` name themselves, and the
+  landmark identifies the pair. The finale page said "previous chapter" and contradicted
+  `write_changelevel`; it now matches the stock BSPs.
+- **`write_boundary`'s clip is `TOOLS/TOOLSCLIP`, and the limits are stated.** A playerclip wall
+  stops the survivor, not the generator; to keep a surface out of nav, make the clip a slab less
+  than 72 u above it. An occluder is a thin slab: a room-sized volume is solid for nav and blocks
+  the floor above.
+- **`read_map_anatomy(corpus: true)` holds a chapter to the official minima.** Nav areas (1,045),
+  height bands (7), rooms (12), hidden world margin (19%), displacements (1), props (193) and
+  brush models (45) are the lowest values in 55 chapters, not medians. `map-ready` requires
+  `corpus.ok: true`; the table is `docs/reference/l4d2-official-anatomy.md`.
+- **Nav generation tries `direct` first.** `via: "steam"` hung after the map loaded for 420 and
+  900 s in run 3 while `direct` finished the same map in under a minute; the docs now timebox
+  Steam to 90 s after the unfreeze and treat 0 areas, not a non-open origin, as the trigger.
+- **`staticProp` is necessary, not sufficient.** The MDL flag is what `read_model_info` reads,
+  but vbsp still deleted two flagged models with "must be used on a dynamic entity"; the field
+  and the checklist say to read the compile's `vbsp-deleted-prop` finding.
+- **A stair flight with treads under 24 u says to leave a 72 u landing at both ends**; a flight
+  flush with a slab generated areas on the steps and no link across them.
+
 ## 0.0.353-alpha - 2026-12-11
 
 - **A live nav report from a stalled analysis is advisory, not a verdict.** `nav_analyze` is
@@ -55,8 +84,6 @@ that cost the run time.
   count, not storeys above the ground. `write_safe_room` says a first chapter's player start is
   the map's insertion point, not the safe room. `write_terrain_profile` says its shared solid
   bottom cannot leave an `excavated` room open.
-- **`check_finale` warns when the arrival changelevel names its own map** (`finale-arrival-self`),
-  which a run wrote and which the contract checks did not see.
 - Documented the nav analysis state, the leak budget, the shipping pair under `src/nav/`, the
   custom finale's disabled default, and the harness's inability to start a custom finale with
   `ent_fire`/`EntFire`.

@@ -236,6 +236,13 @@ function stairs(spec: StairsSpec): Expansion {
         `without jumping, so this flight is not walkable.`,
     );
   }
+  if (run < 24) {
+    notes.push(
+      `each tread is ${Math.round(run)} units deep. Leave a landing of at least a player hull ` +
+        `(72 u) at both ends: a flight that starts or ends flush with a slab often generates ` +
+        `areas on the steps but no link across them.`,
+    );
+  }
   return { specs, notes };
 }
 

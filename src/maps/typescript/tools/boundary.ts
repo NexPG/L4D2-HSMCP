@@ -36,7 +36,7 @@ export const writeBoundaryTool = defineTool({
   description:
     "Writes a chapter's boundary in one pass: env_fog_controller (start/end/farz/colour), a " +
     "sky_camera, areaportals and occluders, playerclip volumes (world brushes with the " +
-    "TOOLS/TOOLSPLAYERCLIP texture) and trigger_hurt volumes. The device is recorded in the " +
+    "TOOLS/TOOLSCLIP texture) and trigger_hurt volumes. The device is recorded in the " +
     "reply; the geometry is what the plan's site.boundary names. The skybox room itself is " +
     "build_skybox's job. Guarded.",
   realm: "map",
@@ -58,8 +58,21 @@ export const writeBoundaryTool = defineTool({
       .optional(),
     skyCamera: z.object({ origin: VEC3, scale: z.number().positive().default(32) }).optional(),
     areaportals: z.array(BOX).default([]).describe("A thin brush filling a sealed doorway."),
-    occluders: z.array(BOX).default([]),
-    clip: z.array(BOX).default([]).describe("A playerclip volume: blocks the player, draws nothing."),
+    occluders: z
+      .array(BOX)
+      .default([])
+      .describe(
+        "A thin slab inside a wall or opening. A room-sized volume is solid geometry for nav " +
+          "and blocks the floor above it.",
+      ),
+    clip: z
+      .array(BOX)
+      .default([])
+      .describe(
+        "A playerclip volume: blocks the player, draws nothing. A wall does not stop nav " +
+          "generation; to keep nav off a surface, make it a `TOOLS/TOOLSCLIP` slab less than " +
+          "72 u above that surface (`references/nav/generation.md`).",
+      ),
     hurt: z.array(BOX.extend({ damage: z.number().positive().default(10), damagetype: z.string().default("0") })).default([]),
     dryRun: DRY_RUN,
     backup: BACKUP,
@@ -147,7 +160,7 @@ export const writeBoundaryTool = defineTool({
       const clip = insertSolids(
         text,
         clipBoxes.map((box) => ({ shape: "box" as const, mins: box.mins, maxs: box.maxs })),
-        { material: "TOOLS/TOOLSPLAYERCLIP" },
+        { material: "TOOLS/TOOLSCLIP" },
       );
       text = clip.text;
       clipSolids = clip.solidIds.length;

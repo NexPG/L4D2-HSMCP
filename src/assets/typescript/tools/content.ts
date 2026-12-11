@@ -192,7 +192,9 @@ export const readModelInfoTool = defineTool({
     physicsPath: z.string().optional(),
     /**
      * The MDL header carries `$staticprop`. vbsp deletes a prop_static from a model without
-     * it (`Error! ... Deleted.`) and exits 0; check before the compile.
+     * it (`Error! ... Deleted.`) and exits 0; check before the compile. The flag is necessary,
+     * not sufficient: vbsp also refuses some flagged models with "must be used on a dynamic
+     * entity", so the compile finding is the final word.
      */
     staticProp: z.boolean().optional(),
     /** Bones in the skeleton. */

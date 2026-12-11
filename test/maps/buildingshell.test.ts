@@ -31,7 +31,7 @@ describe("write_building_shell", () => {
         baseZ: 0,
         floors: 2,
         floorHeight: 256,
-        doors: [{ side: "south", floor: 0, offset: 0, width: 128, height: 112 }],
+        doors: [{ side: "south", floor: 1, offset: 0, width: 128, height: 112 }],
         stairOpenings: [{ floor: 1, x: 0, y: 0, width: 128, depth: 128 }],
         confirm: true,
       } as never,
@@ -43,5 +43,26 @@ describe("write_building_shell", () => {
     expect(report.solids.every((solid) => solid.valid)).toBe(true);
     // Four walls per storey minus the south door, plus the lintel, plus slabs and a roof.
     expect(report.solids.length).toBe(result.solidIds.length);
+  });
+
+  it("reads a door floor as a storey number, so F2 is the upper storey", async () => {
+    const path = join(root, "shell-f2.vmf");
+    await writeVmf.handler({ path, skyname: "sky_l4d_rural02_hdr", gridSpacing: 64, confirm: true }, ctx as never);
+    const result = (await writeBuildingShellTool.handler(
+      {
+        path,
+        x: 0,
+        y: 0,
+        width: 512,
+        depth: 512,
+        baseZ: 0,
+        floors: 2,
+        floorHeight: 256,
+        doors: [{ side: "north", floor: 2, offset: 0, width: 128, height: 112 }],
+        confirm: true,
+      } as never,
+      ctx as never,
+    )) as { warnings: string[] };
+    expect(result.warnings.filter((warning) => /above the roof/.test(warning))).toEqual([]);
   });
 });

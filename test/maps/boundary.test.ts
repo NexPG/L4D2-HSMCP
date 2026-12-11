@@ -47,7 +47,7 @@ describe("write_boundary", () => {
     expect(source).toContain("env_fog_controller");
     expect(source).toContain("sky_camera");
     expect(source).toContain("trigger_hurt");
-    expect(source).toContain("TOOLS/TOOLSPLAYERCLIP");
+    expect(source).toContain("TOOLS/TOOLSCLIP");
     expect(checkVmfSolids(path, source).solids.every((solid) => solid.valid)).toBe(true);
   });
 });

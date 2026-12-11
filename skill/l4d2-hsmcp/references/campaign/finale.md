@@ -59,9 +59,9 @@ the escape phase; `FinaleEscapeFinished` is ignored. Use it to prove the trigger
 not as a shipping template.
 
 Both need FINALE nav (see `references/nav/attributes-and-flow.md`) and the **disabled**
-`info_changelevel` that marks the arrival (`spawnflags 2`, `map` = previous chapter, same
-landmark). Without it the Director logs `No exit checkpoint could be found` and refuses to
-start the finale.
+`info_changelevel` that marks the arrival (`spawnflags 2`, same landmark; stock arrival markers
+name **this** map, the landmark identifies the pair). Without it the Director logs `No exit
+checkpoint could be found` and refuses to start the finale.
 
 ## The standard finale's limit
 

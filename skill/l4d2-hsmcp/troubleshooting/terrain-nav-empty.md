@@ -1,12 +1,12 @@
 # Terrain nav is empty
 
-**Prevention.** Use `run_nav_generate(via: "steam")` for any map whose world origin is not
-open floor. A direct launch puts `nav_mark_walkable` in `listenserver.cfg` before the local
-player exists, so it marks the **world origin**; a ladder, a prop or a displaced slope there
-produces `Invalid ground position` and an empty mesh. With a real Steam host the same
-2048x2048 1:12 terrain patch generated **1,158 nav areas**. Keep the spawn on a flat brush
-ring anyway. A `func_nav_blocker` keeps bots off scenery tops at load; it does not seed or
-change the generated mesh.
+**Prevention.** Start with `run_nav_generate(via: "direct")`; it runs in seconds. A direct launch
+puts `nav_mark_walkable` in `listenserver.cfg` before the local player exists, so it marks the
+**world origin**; a ladder, a prop or a displaced slope there produces `Invalid ground position`
+and an empty mesh. If the dump has 0 areas, retry with `via: "steam"`, which waits for a real
+Steam host and retries the mark at the spawn; the same 2048x2048 1:12 terrain patch generated
+**1,158 nav areas** that way. Keep the spawn on a flat brush ring anyway. A `func_nav_blocker`
+keeps bots off scenery tops at load; it does not seed or change the generated mesh.
 
 ## Symptom
 
@@ -68,6 +68,10 @@ with a walkable floor and 0 areas is one of the causes above, not a missing floo
 - Use `run_nav_generate(via: "steam")`: it launches app 550, waits for a host, and retries
   `setpos` to `info_player_start` + `nav_mark_walkable` + `nav_generate` through the client
   console. Measured on the 2048x2048 1:12 patch: 1,158 areas, `fresh`.
+- **Timebox Steam.** It has hung twice after the map loaded (`[INTROS] Team is frozen`, no
+  `.nav`) for 420 and 900 s, while `direct` generated the same map in under a minute. If no
+  `.nav` appears 90 s after the unfreeze, stop the run and retry `direct`; if direct reports 0
+  areas, fix the spawn ring, then try Steam again. A fifteen-minute wait is not a diagnosis.
 - Put a flat brush ring or spawn pad under `info_player_start`, even when the rest of the
   floor is displaced. A 2048 patch with a 512-unit ring and the spawn on the ring is the
   tested shape; the patch itself can rise 170 units.
