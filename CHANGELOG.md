@@ -5,6 +5,16 @@ prerelease suffix (`-alpha`, `-beta`) while the toolchain is still being proven 
 target game. A version is bumped in the same commit as the change it describes, together
 with a line here.
 
+## 0.0.357-alpha - 2026-12-13
+
+- **`render_vmf_tour` shows 16 frames, not 9.** The critique of the Cold Storage rebuild had
+  29 and 48 views; with a 9-frame cap every doorway frame was omitted, so the critic could not
+  see the openings and had to measure them. The sheet now holds 16, enough for every room plus
+  most doors on a chapter; the omitted list still names what did not fit.
+- **The tour's default cell budget is 16M, not 4M.** A 5.39M-cell chapter was over the old
+  default and refused the tour; the critic had to pass `maxCells: 8000000` by hand. The new
+  default covers the built chapters; a larger one still raises it.
+
 ## 0.0.356-alpha - 2026-12-11
 
 - **`write_building_shell` cuts windows, not only doors.** A shell with door openings and no

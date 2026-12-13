@@ -276,7 +276,7 @@ export const renderVmfViewTool = defineTool({
 });
 
 /** How many frames a sheet carries before it stops being readable at a result's size. */
-const MAX_TILES = 9;
+const MAX_TILES = 16;
 
 export const renderVmfTourTool = defineTool({
   name: "render_vmf_tour",
@@ -301,7 +301,7 @@ export const renderVmfTourTool = defineTool({
       .max(256)
       .default(16)
       .describe("Cell size for the room pass. Vary it if the rooms come out wrong; see building.md."),
-    maxCells: z.number().int().min(1000).max(64_000_000).default(4_000_000),
+    maxCells: z.number().int().min(1000).max(64_000_000).default(16_000_000),
     minRoomArea: z.number().default(4096).describe("Square units below which a region is not a room."),
     fov: z.number().min(10).max(150).default(90),
     width: z.number().int().min(64).max(512).default(320).describe("Per frame, not per sheet."),
@@ -353,7 +353,7 @@ export const renderVmfTourTool = defineTool({
       const spanY = room.maxs[1] - room.mins[1];
       // A shaft is a room taller than it is wide -- a light well, a stairwell, an atrium --
       // and a horizontal eye cannot see one (#86). On `hmcp_tenement`, whose whole subject
-      // is a well running through two floors and out to the sky, not one of nine frames
+      // is a well running through two floors and out to the sky, not one of sixteen frames
       // showed it. The room pass gives the plan; headroom gives the height.
       const height = headroom(scene, room.centre, MASK_SOLID).heightUnits;
       const shaft = height > Math.max(spanX, spanY);
@@ -379,7 +379,7 @@ export const renderVmfTourTool = defineTool({
       // convex room, and #90 is every room that is not one: a rotunda's centre is the pier
       // holding its roof up, and a hall's is as likely to be a column. One frame in seven of
       // `hmcp_rotunda` was the inside of the pier -- reported honestly, and still a spent
-      // tile on a nine-tile sheet.
+      // tile on a sixteen-tile sheet.
       //
       // So the point walks toward the col until it is clear. `pointInSolid` was already
       // being called on the result to set `insideSolid`; it is cheaper to use it to choose
