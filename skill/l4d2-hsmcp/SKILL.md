@@ -120,6 +120,7 @@ again.
 | A breakable wall does not break, or a wall prop is not breakable | Use `write_breakable` for a `func_breakable` brush; `prop_wall_breakable`/`prop_car_glass` go through `write_point_entity`, not `prop_static` | `references/mapping/entity-families.md` |
 | A prop faces the wall or is 90/180° off | Look first: `render_model_views` is instant and needs no game, then `write_prop` `facing` + `modelForward`; never assume a family | `references/mapping/model-facing.md` |
 | Official servers work, a friend's local/listen server does not | Check the game's `Network: IP` line; use a Steam lobby, not `connect` to a NAT'd host, and remove `-insecure` | `troubleshooting/local-server-connection.md` |
+| Every check passes but the chapter reads as a corridor of empty boxes | Before dressing, `render_vmf_tour` and have a fresh critic read the sheet; fix the layout, tour again, then art. A door painted on a wall and a single-box counter are invisible to every check and obvious in one frame | `references/planning/blockout-and-critique.md` |
 | A prop is in Hammer but missing in game; the compile log says `Error! ... Deleted.` | A `prop_static` needs a model compiled with `$staticprop`; `write_prop` `collision: "dynamic"`/`"physics"` or a `$staticprop` model avoids the deletion | `troubleshooting/prop-deleted.md` |
 | Nav generation finishes in 0.1 s and the dump has 0 areas | Start with `run_nav_generate(via: "direct")`; it marks the world origin before a player exists, so 0 areas means retry `via: "steam"`. Timebox Steam: if no `.nav` appears 90 s after `[INTROS] Team is frozen`, stop and retry direct -- it has hung for 420–900 s here. Keep the spawn on a flat brush ring | `troubleshooting/terrain-nav-empty.md` |
 | A bot will not climb the ladder the player can use | Compile with Tools++ so vbsp emits `func_simpleladder`; span the brush to the upper floor and keep its centre line off the world origin; check `read_nav_ladders` | `references/mechanics/ai-and-nav-content.md` |
@@ -193,6 +194,7 @@ invent a workflow from memory.
 | `references/planning/plan-survey.md` | surveying a stock `.bsp`/`.nav` into an imported plan, and what it cannot recover |
 | `references/planning/route-skeleton.md` | first layer: districts, route nodes, pacing, landmarks, gates, the research and the checks |
 | `references/planning/space-grammar.md` | what an official chapter does: boundary device, route arc, terrain relief, brush+prop architecture, prefab limits |
+| `references/planning/blockout-and-critique.md` | the blockout → tour → independent critique → fix → art loop, the rubric and the evidence |
 | `references/planning/pipeline-research.md` | mission graph, space graph and floor-plan graph; what the research says |
 | `workflows/new-campaign.md` | pass 2: the build pipeline from the approved design |
 | `workflows/model-skin.md` | texture-only model skin: photo -> landmarks -> projection -> bake -> VTF |

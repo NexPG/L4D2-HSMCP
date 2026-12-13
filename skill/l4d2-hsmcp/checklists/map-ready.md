@@ -4,6 +4,17 @@ The ten-guide synthesis is `docs/reference/l4d2-campaign-authoring.md`. This is 
 order to work in and the contracts the tools enforce; the final gate before calling the
 campaign done is [`campaign-ready.md`](campaign-ready.md).
 
+## 0. Blockout, before the art pass
+
+- [ ] `render_vmf_tour` on the blockout; the contact sheet is in `evidence/tour-blockout.png`.
+- [ ] A **fresh critic** (another agent, a VLM, or the user) read the sheet against
+      `references/planning/blockout-and-critique.md`; `logs/critique.md` has ranked, local
+      fixes with frame labels.
+- [ ] The layout was fixed and a second tour rendered. Do not run a full vvis/vrad pass on a
+      layout nobody has looked at.
+- [ ] After the art pass, `render_vmf_tour` again: the dressing strengthens the same read.
+      `run_map_test` screenshots are the in-game look; the tour is form only.
+
 ## 1. Skeleton
 
 - [ ] `missions/<campaign>.txt` base name matches the VPK base name.

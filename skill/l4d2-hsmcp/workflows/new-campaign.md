@@ -62,6 +62,21 @@ work below is ordered so each step can fail cheaply.
 Checkpoint: `read_vmf_leak` says `sealed: true` and `read_vmf_rooms` shows the rooms connect.
 A leak here is a compiler error later.
 
+## 1b. Blockout and critique
+
+Before the art pass, the layout is a blockout: shells, doors, windows, stairs, terrain, one
+light per zone, no props. **Look at it.**
+
+```text
+render_vmf_tour(path: "workspaces/<project>/src/<map>.vmf", step: 32, minRoomArea: 4096)
+```
+
+The contact sheet is one eye-height frame per room and doorway. A **fresh critic** reads it
+against [`../references/planning/blockout-and-critique.md`](../references/planning/blockout-and-critique.md):
+critical path, landmark, room roles, sightlines, openings, cover, scale, density, route choice.
+Log ranked local fixes in `logs/critique.md`, fix the layout, render again. Then dress it and
+render again. A layout nobody looked at is a box with a compile bill.
+
 ## 2. Entities
 
 - `info_player_start` — one on the first map, on the floor in the spawn area. A later
